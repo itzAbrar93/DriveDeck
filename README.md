@@ -1,0 +1,26 @@
+# DriveDeck
+
+A dark, smooth home screen (launcher) for Android car head units.
+واجهة رئيسية داكنة وسلسة لشاشات السيارات بنظام أندرويد.
+
+## Features / المزايا
+- Now playing from Bluetooth / Spotify / any player, with controls — التحكم بالصوت من البلوتوث وأي مشغل
+- Google Maps shortcuts: search, Home, Work, fuel, food, Waze — اختصارات خرائط قوقل
+- GPS speedometer with speed-limit beep — عداد سرعة مع تنبيه
+- Prayer times (Umm al-Qura) + Hijri date — أوقات الصلاة والتاريخ الهجري
+- Weather (open-meteo, no key) — الطقس
+- App drawer with search — قائمة التطبيقات
+- English / العربية (full RTL)
+
+## Install / التثبيت
+1. Copy `DriveDeck-x.y.z.apk` to a USB stick, open it on the head unit and install
+   (allow "unknown sources" if asked).
+2. Open DriveDeck → Settings:
+   - **Media access** → enable DriveDeck (needed to show the song).
+   - **Location** → allow.
+   - **Set as default home screen** → choose DriveDeck.
+3. Settings → Saved places: enter home and work addresses.
+
+## Build
+`./gradlew assembleRelease` (JDK 17+, Android SDK 35).
+Screenshot tests: `./gradlew recordRoborazziDebug` → `screenshots/`.

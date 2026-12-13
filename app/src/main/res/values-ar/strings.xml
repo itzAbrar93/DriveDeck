@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DriveDeck</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_maps">الخرائط</string>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_bluetooth">بلوتوث</string>
+    <string name="nav_phone">الهاتف</string>
+
+    <string name="media_nothing">لا يوجد تشغيل</string>
+    <string name="media_hint">اربط جوالك بالبلوتوث واضغط تشغيل</string>
+    <string name="media_need_access">اسمح بالوصول لعرض الأغنية والتحكم بالتشغيل</string>
+    <string name="media_allow">السماح بالوصول</string>
+    <string name="media_unknown_artist">فنان غير معروف</string>
+
+    <string name="nav_title">الملاحة</string>
+    <string name="nav_search">إلى أين؟</string>
+    <string name="nav_go_home">البيت</string>
+    <string name="nav_go_work">العمل</string>
+    <string name="nav_fuel">محطة وقود</string>
+    <string name="nav_food">مطاعم</string>
+    <string name="nav_waze">ويز</string>
+    <string name="nav_set_address">حدّد العنوان من الإعدادات أولاً</string>
+    <string name="maps_missing">خرائط قوقل غير مثبتة</string>
+    <string name="q_fuel">محطة وقود</string>
+    <string name="q_food">مطاعم</string>
+
+    <string name="speed_title">السرعة</string>
+    <string name="speed_unit">كم/س</string>
+    <string name="speed_no_gps">لا يوجد GPS</string>
+    <string name="speed_limit_fmt">تنبيه عند %s</string>
+
+    <string name="prayer_title">الصلاة القادمة</string>
+    <string name="prayer_in_fmt">بعد %s</string>
+    <string name="fajr">الفجر</string>
+    <string name="sunrise">الشروق</string>
+    <string name="dhuhr">الظهر</string>
+    <string name="asr">العصر</string>
+    <string name="maghrib">المغرب</string>
+    <string name="isha">العشاء</string>
+    <string name="hours_short">س</string>
+    <string name="minutes_short">د</string>
+
+    <string name="w_clear">صحو</string>
+    <string name="w_partly">غائم جزئياً</string>
+    <string name="w_cloudy">غائم</string>
+    <string name="w_fog">ضباب</string>
+    <string name="w_drizzle">رذاذ</string>
+    <string name="w_rain">مطر</string>
+    <string name="w_snow">ثلج</string>
+    <string name="w_storm">عاصفة رعدية</string>
+    <string name="w_dust">غبار</string>
+
+    <string name="apps_search">ابحث عن تطبيق</string>
+
+    <string name="set_language">اللغة</string>
+    <string name="set_display">العرض</string>
+    <string name="set_24h">نظام 24 ساعة</string>
+    <string name="set_places">الأماكن المحفوظة</string>
+    <string name="set_home_addr">عنوان البيت</string>
+    <string name="set_work_addr">عنوان العمل</string>
+    <string name="set_addr_hint">العنوان أو اسم المكان أو الإحداثيات</string>
+    <string name="set_speed_alert">تنبيه السرعة</string>
+    <string name="set_speed_alert_on">صوت تنبيه عند تجاوز الحد</string>
+    <string name="set_speed_limit_fmt">الحد: %s كم/س</string>
+    <string name="set_permissions">الصلاحيات والإعداد</string>
+    <string name="set_perm_media">الوصول للوسائط</string>
+    <string name="set_perm_location">الموقع (السرعة، الصلاة، الطقس)</string>
+    <string name="set_default_home">تعيين كواجهة رئيسية للشاشة</string>
+    <string name="set_granted">مفعّل</string>
+    <string name="set_grant">تفعيل</string>
+    <string name="set_open">فتح</string>
+    <string name="set_about">حول التطبيق</string>
+    <string name="set_version_fmt">الإصدار %s</string>
+    <string name="english">English</string>
+    <string name="arabic">العربية</string>
+</resources>

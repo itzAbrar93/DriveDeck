@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DriveDeck" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+    <color name="bg">#FF07090D</color>
+    <color name="ic_bg">#FF0B0F16</color>
+    <color name="ic_fg">#FF22D3EE</color>
+</resources>
