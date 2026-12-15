@@ -24,3 +24,8 @@ A dark, smooth home screen (launcher) for Android car head units.
 ## Build
 `./gradlew assembleRelease` (JDK 17+, Android SDK 35).
 Screenshot tests: `./gradlew recordRoborazziDebug` → `screenshots/`.
+
+## Signing / التوقيع
+GitHub Actions builds a signed APK when the encrypted key `signing/drivedeck.jks.enc`
+is in the repo and the secret `DRIVEDECK_KEYSTORE_PASSWORD` is set
+(Settings → Secrets and variables → Actions). Signed builds are published under **Releases**.
