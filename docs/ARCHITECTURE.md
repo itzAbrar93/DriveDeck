@@ -48,3 +48,27 @@ Compose `mutableStateOf`, and composables collect them directly.
 - Bluetooth: only a button to Bluetooth settings; no connection status.
 - No volume/brightness, no Google search/voice, dock not customizable, one fixed theme.
 - Clock ticker recomposes the whole screen every second.
+
+---
+
+# Architecture after Sulley 1.1.0
+
+```
+MainActivity ── permissions, lifecycle (GPS / visualizer / tone), minute ticker, day-night, routing
+  └─ SulleyTheme (Sulley.colors tokens via CompositionLocal)
+      └─ LauncherFrame ── AppBackground · Dashboard(theme) | Screen · AppDock (bottom/left/right)
+          ├─ Dashboards.kt  Signature · Minimal · Midnight · Music · Cockpit
+          │    └─ ui/widgets  Clock · Weather · ConnectionStatus · Google · Navigation · Music · Speed · Prayer · Trip · AppDock
+          ├─ StudioScreen (LivePreview renders the real LauncherFrame scaled down)
+          ├─ SettingsScreen · DiagnosticsScreen · AppsScreen
+          └─ QuickControls (volume / brightness overlay)
+```
+
+| Layer | New / changed |
+|---|---|
+| Theme | `Theme.kt`: `SulleyColors` tokens, `SulleyPalettes`, `ThemeState` (sunset switch), `LocalSulleyColors`. `object C` removed. |
+| Settings | `AppSettings`: same file/keys + Studio keys, `schema` = 2, `resetStudio()`, `init(SharedPreferences)` for tests. |
+| Media | `MediaPolicy` (pure, tested): source choice, Bluetooth detection, text cleanup, `MediaCaps`. `MediaRepo`: teardown on revocation, art-URI fallback, `sessions` for diagnostics, `seekTo` only if supported. `MediaListenerService.requestRebind`. |
+| Platform | `BluetoothRepo` (adapter + ACL broadcasts), `SystemControls` (volume, brightness), `VisualizerRepo` (real FFT or nothing), `DayNight`, `UpdateRepo` (GitHub Releases + FileProvider install). |
+| Location | Freshness check on fixes, `stop()` from `onStop`, `Trip` accumulation from accurate fixes only. |
+| Build | `versionName` 1.1.0, `REQUIRE_RELEASE_SIGNING` guard, `archivesName` Sulley. CI: tests and a test APK on PRs, signed release on `main`. |
