@@ -1,30 +1,19 @@
 package com.drivedeck.app
 
+import android.content.ComponentName
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.os.SystemClock
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
-import com.drivedeck.app.data.AppSettings
-import com.drivedeck.app.data.LocationRepo
-import com.drivedeck.app.data.MediaRepo
-import com.drivedeck.app.data.NowPlaying
-import com.drivedeck.app.data.Weather
-import com.drivedeck.app.data.WeatherRepo
-import com.drivedeck.app.ui.C
-import com.drivedeck.app.ui.DriveDeckTheme
-import com.drivedeck.app.ui.HomeScreen
-import com.drivedeck.app.ui.SettingsScreen
+import com.drivedeck.app.data.*
+import com.drivedeck.app.ui.*
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
 import org.junit.Rule
@@ -34,42 +23,86 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDateTime
+import kotlin.math.sin
+
+/**
+ * Renders the complete launcher (background, dashboard, dock) for every theme.
+ * Uses SAMPLE data so layouts can be reviewed; the app itself never invents data.
+ */
+private const val L = "w1024dp-h600dp-land-mdpi"
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotTest {
     @get:Rule val rule = createComposeRule()
+    private val now = LocalDateTime.of(2026, 12, 13, 16, 42)
 
-    private val now = LocalDateTime.of(2026, 12, 13, 16, 42, 10)
-
-    @Before fun fakeData() {
-        AppSettings.init(ApplicationProvider.getApplicationContext())
-        val art = Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888).also {
-            Canvas(it).drawPaint(Paint().apply {
-                shader = LinearGradient(0f, 0f, 300f, 300f, 0xFF7C3AED.toInt(), 0xFF06B6D4.toInt(), Shader.TileMode.CLAMP)
-            })
-        }
-        MediaRepo._hasAccess.value = true
-        MediaRepo._nowPlaying.value = NowPlaying("Blinding Lights", "The Weeknd", art, true, 95_000,
-            SystemClock.elapsedRealtime(), 1f, 200_000, "Bluetooth Audio", "com.android.bluetooth")
-        WeatherRepo._weather.value = Weather(24.0, 1, 27.0, 14.0, true)
-        LocationRepo._speedKmh.value = 87f
+    private fun gradient(a: Int, b: Int, size: Int = 160) = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+        Canvas(it).drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), a, b, Shader.TileMode.CLAMP) })
     }
 
-    private fun shot(name: String, settings: Boolean = false) {
+    @Before fun sampleData() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.getSharedPreferences(AppSettings.PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        AppSettings.init(ctx)
+        ThemeState.sunDown = false
+        MediaRepo._hasAccess.value = true
+        MediaRepo._nowPlaying.value = NowPlaying(
+            "Blinding Lights", "The Weeknd", "After Hours", gradient(0xFF9868CF.toInt(), 0xFF56C7ED.toInt(), 300), true,
+            95_000, SystemClock.elapsedRealtime(), 1f, 200_000, "Bluetooth Audio", "com.android.bluetooth",
+            MediaCaps(playPause = true, next = true, previous = true, seek = true), true,
+        )
+        WeatherRepo._weather.value = Weather(24.0, 1, 27.0, 14.0, true)
+        LocationRepo._speedKmh.value = 87f
+        BluetoothRepo._status.value = BtStatus(supported = true, enabled = true, device = "Abrar's iPhone", permission = true)
+        VisualizerRepo._levels.value = FloatArray(VisualizerRepo.BANDS) { i -> (0.25f + 0.7f * kotlin.math.abs(sin(i * 0.55f))) * (1f - i / 40f) }
+        val colors = listOf(0xFF34A853, 0xFF1DB954, 0xFFE4A257, 0xFF25D366).map { it.toInt() }
+        AppsRepo._apps.value = colors.mapIndexed { i, col ->
+            AppEntry("App $i", ComponentName("pkg$i", "pkg$i.Main"), gradient(col, col, 96).asImageBitmap())
+        }
+        colors.indices.forEach { AppSettings.toggleDock("pkg$it/pkg$it.Main") }
+    }
+
+    private fun shot(name: String, theme: ThemeId, screen: Screen = Screen.HOME, body: @androidx.compose.runtime.Composable () -> Unit = {}) {
+        AppSettings.updateTheme(theme)
+        AppSettings.updateAutoNight(false)
         rule.setContent {
-            DriveDeckTheme {
-                Box(Modifier.fillMaxSize().background(C.Bg).padding(14.dp)) {
-                    if (settings) SettingsScreen {} else HomeScreen(now) {}
-                }
+            SulleyTheme {
+                LauncherFrame(screen, now, theme, DashboardActions({}, {}), onNavigate = {}, onControls = {}) { body() }
             }
         }
         rule.mainClock.advanceTimeBy(2000)
         rule.onRoot().captureRoboImage("../screenshots/$name.png")
     }
 
-    @Config(qualifiers = "w1024dp-h600dp-land-mdpi") @Test fun home_1024x600_en() = shot("home_1024x600_en")
-    @Config(qualifiers = "ar-w1024dp-h600dp-land-mdpi") @Test fun home_1024x600_ar() = shot("home_1024x600_ar")
-    @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun home_1280x720_en() = shot("home_1280x720_en")
-    @Config(qualifiers = "w1024dp-h600dp-land-mdpi") @Test fun settings_en() = shot("settings_en", true)
+    @Config(qualifiers = L) @Test fun signature_en() = shot("signature_en", ThemeId.SIGNATURE)
+    @Config(qualifiers = "ar-$L") @Test fun signature_ar() = shot("signature_ar", ThemeId.SIGNATURE)
+    @Config(qualifiers = L) @Test fun minimal_en() = shot("minimal_en", ThemeId.MINIMAL)
+    @Config(qualifiers = "ar-$L") @Test fun minimal_ar() = shot("minimal_ar", ThemeId.MINIMAL)
+    @Config(qualifiers = L) @Test fun music_en() = shot("music_en", ThemeId.MUSIC)
+    @Config(qualifiers = "ar-$L") @Test fun music_ar() = shot("music_ar", ThemeId.MUSIC)
+    @Config(qualifiers = L) @Test fun cockpit_en() = shot("cockpit_en", ThemeId.COCKPIT)
+    @Config(qualifiers = "ar-$L") @Test fun cockpit_ar() = shot("cockpit_ar", ThemeId.COCKPIT)
+    @Config(qualifiers = L) @Test fun midnight_en() = shot("midnight_en", ThemeId.MIDNIGHT)
+    @Config(qualifiers = "ar-$L") @Test fun midnight_ar() = shot("midnight_ar", ThemeId.MIDNIGHT)
+
+    @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun signature_1280x720() = shot("signature_1280x720_en", ThemeId.SIGNATURE)
+    @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun midnight_1280x720() = shot("midnight_1280x720_en", ThemeId.MIDNIGHT)
+    @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun cockpit_1280x720() = shot("cockpit_1280x720_en", ThemeId.COCKPIT)
+
+    @Config(qualifiers = L) @Test fun dock_left() {
+        AppSettings.updateDockPosition(DockPosition.LEFT)
+        shot("signature_dock_left_en", ThemeId.SIGNATURE)
+    }
+
+    private fun parked() { LocationRepo._speedKmh.value = 0f }
+
+    @Config(qualifiers = L) @Test fun studio_locked_while_driving() =
+        shot("studio_locked_while_driving_en", ThemeId.SIGNATURE, Screen.STUDIO) { StudioScreen(now) {} }
+    @Config(qualifiers = L) @Test fun studio_en() { parked(); shot("studio_en", ThemeId.SIGNATURE, Screen.STUDIO) { StudioScreen(now) {} } }
+    @Config(qualifiers = "ar-$L") @Test fun studio_ar() { parked(); shot("studio_ar", ThemeId.MIDNIGHT, Screen.STUDIO) { StudioScreen(now) {} } }
+    @Config(qualifiers = L) @Test fun settings_en() { parked(); shot("settings_en", ThemeId.SIGNATURE, Screen.SETTINGS) {
+        SettingsScreen(SettingsActions({}, {}, {}, {}, {}))
+    } }
+    @Config(qualifiers = L) @Test fun diagnostics_en() = shot("diagnostics_en", ThemeId.SIGNATURE, Screen.DIAGNOSTICS) { DiagnosticsScreen() }
 }
