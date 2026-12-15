@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 data class AppEntry(val label: String, val component: ComponentName, val icon: ImageBitmap)
 
 object AppsRepo {
-    private val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
+    internal val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
     val apps: StateFlow<List<AppEntry>> = _apps
 
     suspend fun load(ctx: Context) = withContext(Dispatchers.IO) {

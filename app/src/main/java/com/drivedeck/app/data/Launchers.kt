@@ -13,6 +13,7 @@ import com.drivedeck.app.R
 object Launchers {
     const val MAPS = "com.google.android.apps.maps"
     const val WAZE = "com.waze"
+    const val GOOGLE = "com.google.android.googlequicksearchbox"
 
     fun isInstalled(ctx: Context, pkg: String) =
         try { ctx.packageManager.getPackageInfo(pkg, 0); true } catch (_: Exception) { false }
@@ -42,6 +43,34 @@ object Launchers {
     fun mapsSearch(ctx: Context) {
         val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/")).setPackage(MAPS)
         if (!start(ctx, i)) openMaps(ctx)
+    }
+
+    /** Google search box (Google app if present, otherwise the web). */
+    fun googleSearch(ctx: Context) {
+        val tries = listOf(
+            Intent(android.app.SearchManager.INTENT_ACTION_GLOBAL_SEARCH).setPackage(GOOGLE),
+            Intent(Intent.ACTION_WEB_SEARCH).setPackage(GOOGLE).putExtra(android.app.SearchManager.QUERY, ""),
+            ctx.packageManager.getLaunchIntentForPackage(GOOGLE),
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/")),
+        )
+        if (tries.none { it != null && start(ctx, it) }) toast(ctx, R.string.google_missing)
+    }
+
+    /** Hands-free voice search: Google voice → system voice command → assistant. */
+    fun voiceSearch(ctx: Context) {
+        val tries = listOf(
+            Intent(android.speech.RecognizerIntent.ACTION_VOICE_SEARCH_HANDS_FREE).setPackage(GOOGLE),
+            Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH).setPackage(GOOGLE),
+            Intent(Intent.ACTION_VOICE_COMMAND),
+            Intent(Intent.ACTION_ASSIST),
+            Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH),
+        )
+        if (tries.none { start(ctx, it) }) toast(ctx, R.string.voice_missing)
+    }
+
+    fun openWriteSettings(ctx: Context) {
+        val i = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + ctx.packageName))
+        if (!start(ctx, i)) openAppDetails(ctx)
     }
 
     fun openWaze(ctx: Context) {

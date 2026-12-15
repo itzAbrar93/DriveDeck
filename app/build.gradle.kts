@@ -5,6 +5,8 @@ plugins {
     id("io.github.takahirom.roborazzi")
 }
 
+base { archivesName.set("Sulley") }
+
 android {
     namespace = "com.drivedeck.app"
     compileSdk = 35
@@ -13,8 +15,10 @@ android {
         applicationId = "com.drivedeck.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Published 1.0.0 builds used versionCode 1. CI builds use 1000 + run number so
+        // every GitHub build is newer than any local test build (110).
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 1000 + it } ?: 110
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -36,7 +40,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             val rel = signingConfigs.getByName("release")
-            signingConfig = if (rel.storeFile != null) rel else signingConfigs.getByName("debug")
+            signingConfig = when {
+                rel.storeFile != null -> rel
+                // CI production builds must never fall back to the debug key.
+                System.getenv("REQUIRE_RELEASE_SIGNING") == "true" ->
+                    throw GradleException("Release signing required, but DRIVEDECK_KEYSTORE is not available.")
+                else -> signingConfigs.getByName("debug")
+            }
         }
     }
 
