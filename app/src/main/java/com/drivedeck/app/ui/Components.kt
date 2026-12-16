@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -71,6 +72,29 @@ fun DeckCard(
     if (onClick != null) m = m.pressable(onClick = onClick)
     Box(
         m.clip(CardShape).background(c.cardBrush).border(1.dp, c.stroke, CardShape).padding(padding),
+        content = content,
+    )
+}
+
+/**
+ * Sulley's main card: frosted fill and a hairline edge. With [glow], a cyan-to-purple
+ * outline and soft coloured shadow mark the card that matters most (the player).
+ */
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    glow: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    padding: Dp = 20.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val c = Sulley.colors
+    var m = modifier
+    if (onClick != null) m = m.pressable(onClick = onClick)
+    if (glow && c.gradients) m = m.shadow(14.dp, CardShape, clip = false, ambientColor = c.accent.copy(alpha = 0.6f), spotColor = c.accent2.copy(alpha = 0.6f))
+    val edge = if (glow) Brush.linearGradient(listOf(c.accent.copy(alpha = 0.8f), c.accent2.copy(alpha = 0.8f))) else c.edgeBrush
+    Box(
+        m.clip(CardShape).then(if (glow) Modifier.background(c.bg) else Modifier).background(c.glassBrush).border(if (glow) 1.5.dp else 1.dp, edge, CardShape).padding(padding),
         content = content,
     )
 }

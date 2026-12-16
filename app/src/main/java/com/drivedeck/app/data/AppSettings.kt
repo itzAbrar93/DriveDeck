@@ -25,12 +25,12 @@ object AppSettings {
 
     private lateinit var sp: SharedPreferences
 
-    /** Owner's defaults for Sulley Studio. */
+    /** Defaults for Sulley Studio: the Signature look by day, its dimmed Midnight twin after sunset. */
     object Defaults {
-        val theme = ThemeId.MIDNIGHT
+        val theme = ThemeId.SIGNATURE
         val nightTheme = ThemeId.MIDNIGHT
         const val autoNight = true
-        val accent: Color? = Color(0xFFE4A257)
+        val accent: Color? = null
         val background = BackgroundStyle.THEME
         val dock = DockPosition.BOTTOM
     }
@@ -64,7 +64,7 @@ object AppSettings {
     var showNavigation by mutableStateOf(true); private set
     /** Music on the reading-start side (left in English, right in Arabic). */
     var musicFirst by mutableStateOf(true); private set
-    var speedFirst by mutableStateOf(true); private set
+    var speedFirst by mutableStateOf(false); private set
     var dockPosition by mutableStateOf(Defaults.dock); private set
     /** Favourite apps in the dock, as flattened ComponentNames. */
     var dockApps by mutableStateOf<List<String>>(emptyList()); private set
@@ -114,7 +114,7 @@ object AppSettings {
         showSpeed = sp.getBoolean("showSpeed", true)
         showNavigation = sp.getBoolean("showNavigation", true)
         musicFirst = sp.getBoolean("musicFirst", true)
-        speedFirst = sp.getBoolean("speedFirst", true)
+        speedFirst = sp.getBoolean("speedFirst", false)
         dockPosition = enumOr(sp.getString("dockPos", null), Defaults.dock)
         dockApps = (sp.getString("dockApps", "") ?: "").split('\n').filter { it.isNotBlank() }
     }

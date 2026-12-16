@@ -193,4 +193,12 @@
     <string name="w_prayer">أوقات الصلاة</string>
     <string name="w_speed">السرعة</string>
     <string name="w_weather">الطقس</string>
+    <string name="wordmark">شلبي</string>
+    <string name="nav_music">الموسيقى</string>
+    <string name="media_bt_audio">صوت البلوتوث</string>
+    <string name="google_search_hint">ابحث في Google…</string>
+    <string name="net_status">الشبكة</string>
+    <string name="net_wifi">متصل بالواي فاي</string>
+    <string name="net_cell">بيانات الجوال</string>
+    <string name="net_none">غير متصل</string>
 </resources>

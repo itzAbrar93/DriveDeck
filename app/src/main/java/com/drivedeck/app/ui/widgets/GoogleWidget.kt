@@ -1,5 +1,6 @@
 package com.drivedeck.app.ui.widgets
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -27,8 +28,10 @@ import com.drivedeck.app.ui.Sulley
 import com.drivedeck.app.ui.pressable
 
 /**
- * Google search bar + voice search (+ optional Maps button). When Google is hidden
- * in Sulley Studio the bar becomes a Google Maps destination search.
+ * Google search pill + voice search (+ optional Maps button). The leading icon is the
+ * installed Google app's own icon; without the app it is a plain search glyph and the
+ * search falls back to the browser. When Google is hidden in Sulley Studio the pill
+ * becomes a Google Maps destination search.
  */
 @Composable
 fun GoogleWidget(modifier: Modifier = Modifier, height: Dp = 60.dp, showMaps: Boolean = true) {
@@ -36,18 +39,20 @@ fun GoogleWidget(modifier: Modifier = Modifier, height: Dp = 60.dp, showMaps: Bo
     val c = Sulley.colors
     val google = AppSettings.showGoogle
     val shape = RoundedCornerShape(height / 2)
+    val googleIcon = rememberAppIcon(Launchers.GOOGLE)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).height(height).pressable { if (google) Launchers.googleSearch(ctx) else Launchers.mapsSearch(ctx) }
-                .clip(shape).background(c.card).border(1.dp, c.stroke, shape).padding(start = 20.dp, end = 6.dp),
+                .clip(shape).background(c.glassBrush).border(1.dp, c.edgeBrush, shape).padding(start = 18.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Search, null, tint = c.accent, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(14.dp))
-            Text(stringResource(if (google) R.string.google_search else R.string.nav_search), color = c.textDim, fontSize = 19.sp,
+            if (google && googleIcon != null) Image(googleIcon, null, Modifier.size(32.dp))
+            else Icon(Icons.Filled.Search, null, tint = c.accent, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(16.dp))
+            Text(stringResource(if (google) R.string.google_search_hint else R.string.nav_search), color = c.textDim, fontSize = 20.sp,
                 maxLines = 1, modifier = Modifier.weight(1f))
-            if (google) RoundButton(Icons.Filled.Mic, height - 12.dp, { Launchers.voiceSearch(ctx) }, bg = c.cardHi, tint = c.accent,
-                contentDescription = stringResource(R.string.voice_search))
+            if (google) RoundButton(Icons.Filled.Mic, height - 8.dp, { Launchers.voiceSearch(ctx) }, bg = c.card.copy(alpha = 0f),
+                tint = c.text, contentDescription = stringResource(R.string.voice_search))
         }
         if (showMaps) {
             Spacer(Modifier.width(10.dp))

@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.0 — New dashboard
+A new main dashboard, closer to CarPlay: glass cards, labelled dock, and the music card in the centre.
+
+### Dashboard (Signature and Midnight)
+- **Top bar:** `sulley.` wordmark (`شلبي.` in Arabic), Google search pill with voice search, Bluetooth and network status, quick volume and brightness controls, and the time.
+- **Clock card:** large clock, short date, Hijri date, and the current weather. Weather only appears once it has really been fetched.
+- **Music card:** cyan-to-purple glowing edge; source header with a ⋮ menu to choose the music source; artwork, title, artist and progress with a seek thumb.
+  - Without artwork, the tile shows the live spectrum when the visualizer runs, otherwise a plain glyph.
+  - Shuffle and repeat are not shown: Android's MediaController offers no way to control them.
+- **Prayer and speed tiles:** next prayer with its time and countdown (tap for the whole day); GPS speed, red above the alert limit, "--" without a fix.
+- **Dock:** labelled tiles Home, Apps, Maps, Music, Phone, your favourites, then Settings.
+  - Long-press Maps for the Home, Work, Fuel and Waze/Food shortcuts.
+  - Long-press Settings for Sulley Studio.
+- **Background and tagline:** soft light trails in the background, and "Made for the drive." under the dock.
+- **Compact sizing:** short screens (1280×720 units) get compact sizing; with a side dock the edge cards get more width.
+- **Midnight:** now the dimmed night twin of Signature: same layout, low-brightness colours.
+
+### Defaults
+- **Theme and accent:** new installs, and anyone who never changed them in Studio, get Signature by day, Midnight after sunset, and the theme's own accent colour. Choices already saved in Studio are kept.
+- **Card order:** prayer now sits above speed by default ("Speed before prayer" in Studio flips it).
+
+### Other
+- `ACCESS_NETWORK_STATE` permission for the Wi-Fi/mobile-data icon (a normal permission: nothing to grant).
+- Darker Signature palette: deeper navy background and cards, softer glow and background trails.
+- Screenshots added: favourites in the dock, no artwork, nothing playing.
+
 ## 1.1.0 — Sulley (شلبي)
 DriveDeck becomes **Sulley**. *Made for the drive.* Developed by Abrar Kanai.
 

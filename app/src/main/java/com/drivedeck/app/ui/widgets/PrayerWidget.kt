@@ -64,25 +64,33 @@ fun PrayerWidget(modifier: Modifier, now: LocalDateTime) {
         }
     }
 
-    if (showAll) {
-        val all = remember(now.toLocalDate(), lat, lng) { PrayerTimes.forDate(now.toLocalDate(), lat, lng) }
-        AlertDialog(
-            onDismissRequest = { showAll = false },
-            confirmButton = { TextButton({ showAll = false }) { Text(stringResource(android.R.string.ok)) } },
-            containerColor = c.cardHi,
-            title = { Text(now.toLocalDate().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", loc)), color = c.text) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    all.forEach { (p, t) ->
-                        Row(Modifier.width(260.dp)) {
-                            Text(prayerName(p), color = if (p == prayer) c.good else c.text, fontSize = 20.sp,
-                                fontWeight = if (p == prayer) FontWeight.Bold else FontWeight.Normal)
-                            Spacer(Modifier.weight(1f))
-                            Text(formatTimeOneLine(t, AppSettings.use24h, loc), color = c.textDim, fontSize = 20.sp)
-                        }
+    if (showAll) PrayerDayDialog(now, prayer, onDismiss = { showAll = false })
+}
+
+/** All of today's prayer times, the next one highlighted. */
+@Composable
+fun PrayerDayDialog(now: LocalDateTime, next: Prayer, onDismiss: () -> Unit) {
+    val c = Sulley.colors
+    val loc = currentLocale()
+    val lat = AppSettings.lastLat
+    val lng = AppSettings.lastLng
+    val all = remember(now.toLocalDate(), lat, lng) { PrayerTimes.forDate(now.toLocalDate(), lat, lng) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(android.R.string.ok)) } },
+        containerColor = c.cardHi,
+        title = { Text(now.toLocalDate().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", loc)), color = c.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                all.forEach { (p, t) ->
+                    Row(Modifier.width(260.dp)) {
+                        Text(prayerName(p), color = if (p == next) c.good else c.text, fontSize = 20.sp,
+                            fontWeight = if (p == next) FontWeight.Bold else FontWeight.Normal)
+                        Spacer(Modifier.weight(1f))
+                        Text(formatTimeOneLine(t, AppSettings.use24h, loc), color = c.textDim, fontSize = 20.sp)
                     }
                 }
-            },
-        )
-    }
+            }
+        },
+    )
 }

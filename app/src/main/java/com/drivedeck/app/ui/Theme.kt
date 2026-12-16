@@ -61,22 +61,31 @@ data class SulleyColors(
     val danger get() = Color(0xFFFF5A5F)
     val good get() = Color(0xFF3DD9A0)
     val cardBrush: Brush get() = if (gradients) Brush.verticalGradient(listOf(cardHi, card)) else Brush.verticalGradient(listOf(card, card))
+    /** Frosted card fill: lighter at the top-start corner. */
+    val glassBrush: Brush get() = if (gradients) Brush.linearGradient(listOf(cardHi.copy(alpha = 0.92f), card.copy(alpha = 0.80f)))
+        else Brush.linearGradient(listOf(card, card))
+    /** Hairline card edge, brighter at the top. */
+    val edgeBrush: Brush get() = if (gradients) Brush.verticalGradient(listOf(stroke.copy(alpha = 1f).lighten(0.10f), stroke))
+        else Brush.verticalGradient(listOf(stroke, stroke))
     val accentBrush: Brush get() = if (gradients) Brush.linearGradient(listOf(accent, accent2)) else Brush.linearGradient(listOf(accent, accent))
 }
+
+private fun Color.lighten(f: Float) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, alpha)
 
 object SulleyPalettes {
     private val signature = SulleyColors(
         theme = ThemeId.SIGNATURE,
-        bg = Brand.Background, card = Brand.Card, cardHi = Color(0xFF1B2940), stroke = Color(0xFF22324C),
-        accent = Brand.Blue, accent2 = Brand.Purple, metallic = Brand.Metallic,
-        text = Brand.Text, textDim = Color(0xFF9DB0C7), textFaint = Color(0xFF66799A),
+        // Deep navy: darker than the brand card colour so the screen stays calm at night.
+        bg = Color(0xFF04070D), card = Color(0xFF0C131F), cardHi = Color(0xFF111A29), stroke = Color(0xFF19243A),
+        accent = Brand.Blue, accent2 = Brand.Purple, metallic = Color(0xFF0E3170),
+        text = Brand.Text, textDim = Color(0xFF8B9DB5), textFaint = Color(0xFF56688A),
         onAccent = Brand.Background, gradients = true,
     )
     private val minimal = signature.copy(
         theme = ThemeId.MINIMAL, bg = Color(0xFF05080F), card = Color(0xFF0F1622), cardHi = Color(0xFF131B29),
         stroke = Color(0xFF1B2433), gradients = false,
     )
-    private val music = signature.copy(theme = ThemeId.MUSIC, bg = Color(0xFF050A13), card = Color(0xFF111A2A))
+    private val music = signature.copy(theme = ThemeId.MUSIC, bg = Color(0xFF03060B), card = Color(0xFF0B121E))
     private val cockpit = signature.copy(
         theme = ThemeId.COCKPIT, bg = Color(0xFF05090F), card = Color(0xFF0F1828), cardHi = Color(0xFF15233A),
         stroke = Color(0xFF1D2E48), accent2 = Color(0xFFFF8A3D),
@@ -138,6 +147,10 @@ object Fonts {
     /** Dot-matrix display face for the clock and speed (Latin digits only). */
     val Dot = FontFamily(Font(R.font.doto_bold, FontWeight.Bold))
 }
+
+/** Short screens (1280x720 units report about 480dp high): tighter type and spacing. */
+@Composable
+fun isCompactHeight(): Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 560
 
 /** Colours for the current settings + time of day. */
 @Composable

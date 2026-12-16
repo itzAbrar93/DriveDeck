@@ -193,4 +193,12 @@
     <string name="w_prayer">Prayer times</string>
     <string name="w_speed">Speed</string>
     <string name="w_weather">Weather</string>
+    <string name="wordmark">sulley</string>
+    <string name="nav_music">Music</string>
+    <string name="media_bt_audio">Bluetooth Audio</string>
+    <string name="google_search_hint">Search Google…</string>
+    <string name="net_status">Network</string>
+    <string name="net_wifi">Wi-Fi connected</string>
+    <string name="net_cell">Mobile data</string>
+    <string name="net_none">Offline</string>
 </resources>

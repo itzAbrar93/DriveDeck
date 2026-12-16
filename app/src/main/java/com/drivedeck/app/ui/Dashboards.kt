@@ -15,15 +15,17 @@ private val Gap = 14.dp
 class DashboardActions(
     val openSettings: () -> Unit,
     val requestBluetooth: () -> Unit,
+    val openControls: () -> Unit = {},
+    val openStudio: () -> Unit = {},
 )
 
 /** Picks the layout for a theme. Every layout works LTR and RTL. */
 @Composable
 fun Dashboard(theme: ThemeId, now: LocalDateTime, actions: DashboardActions, modifier: Modifier = Modifier) {
     when (theme) {
-        ThemeId.SIGNATURE -> SignatureDashboard(now, actions, modifier)
+        // Midnight is the dimmed night twin of Signature: same layout, low-brightness colours.
+        ThemeId.SIGNATURE, ThemeId.MIDNIGHT -> SignatureDashboard(now, actions, modifier)
         ThemeId.MINIMAL -> MinimalDashboard(now, actions, modifier, hero = false)
-        ThemeId.MIDNIGHT -> MinimalDashboard(now, actions, modifier, hero = true)
         ThemeId.MUSIC -> MusicDashboard(now, actions, modifier)
         ThemeId.COCKPIT -> CockpitDashboard(now, actions, modifier)
     }
@@ -49,41 +51,31 @@ private fun Ordered(first: Boolean, a: @Composable RowScope.() -> Unit, b: @Comp
     }
 }
 
-// ------------------------------------------------------------ Signature: music and shortcuts
+// ------------------------------------------------------------ Signature / Midnight: the main dashboard
 
+/**
+ * Top bar (wordmark, Google, status, time) over three columns:
+ * clock + weather · the music card · next prayer + speed.
+ */
 @Composable
 private fun SignatureDashboard(now: LocalDateTime, actions: DashboardActions, modifier: Modifier) {
-    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-        StatusRow(now, actions)
-        Ordered(
-            AppSettings.musicFirst,
-            { MusicWidget(Modifier.weight(1.25f).fillMaxHeight(), MusicLayout.FULL) },
-            { ShortcutColumn(now, actions, Modifier.weight(1f).fillMaxHeight()) },
-            Modifier.fillMaxWidth().weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun ShortcutColumn(now: LocalDateTime, actions: DashboardActions, modifier: Modifier) {
-    val showInfo = AppSettings.showSpeed || AppSettings.showPrayer
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap)) {
-        when {
-            AppSettings.showNavigation -> NavigationWidget(Modifier.fillMaxWidth().weight(1f), actions.openSettings)
-            else -> GoogleWidget(Modifier.fillMaxWidth(), height = 64.dp)
+    Column(modifier.fillMaxSize()) {
+        TopBar(now, actions)
+        Spacer(Modifier.height(if (isCompactHeight()) 10.dp else 16.dp))
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+            // A side dock takes width: give the edge cards a larger share so their text still fits.
+            val side = AppSettings.showDock && AppSettings.dockPosition != DockPosition.BOTTOM
+            if (AppSettings.showClock || AppSettings.showWeather) ClockWeatherCard(now, Modifier.weight(if (side) 1.05f else 0.9f).fillMaxHeight())
+            MusicCard(Modifier.weight(if (side) 1.7f else 2f).fillMaxHeight())
+            if (AppSettings.showPrayer || AppSettings.showSpeed) {
+                Column(Modifier.weight(if (side) 1.1f else 0.95f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Gap)) {
+                    val prayer: @Composable () -> Unit = { if (AppSettings.showPrayer) PrayerTile(now, Modifier.fillMaxWidth().weight(1f)) }
+                    val speed: @Composable () -> Unit = { if (AppSettings.showSpeed) SpeedTile(Modifier.fillMaxWidth().weight(1f)) }
+                    if (AppSettings.speedFirst) { speed(); prayer() } else { prayer(); speed() }
+                }
+            }
         }
-        if (showInfo) InfoRow(now, Modifier.fillMaxWidth().weight(1.05f))
     }
-}
-
-@Composable
-private fun InfoRow(now: LocalDateTime, modifier: Modifier) {
-    Ordered(
-        AppSettings.speedFirst,
-        { if (AppSettings.showSpeed) SpeedWidget(Modifier.weight(1f).fillMaxHeight()) },
-        { if (AppSettings.showPrayer) PrayerWidget(Modifier.weight(1f).fillMaxHeight(), now) },
-        modifier,
-    )
 }
 
 // ------------------------------------------------------------ Minimal / Midnight: clock, music, Google

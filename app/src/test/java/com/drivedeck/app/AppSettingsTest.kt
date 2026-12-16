@@ -33,9 +33,10 @@ class AppSettingsTest {
         assertEquals(AppSettings.SCHEMA, prefs.getInt("schema", 0))
         // Legacy keys are still there, untouched.
         assertEquals("King Fahd Rd, Riyadh", prefs.getString("home", null))
-        // New installs/upgrades get the owner's defaults.
-        assertEquals(ThemeId.MIDNIGHT, AppSettings.theme)
-        assertEquals(Color(0xFFE4A257), AppSettings.accent)
+        // New installs/upgrades get the defaults: Signature by day, Midnight at night, theme accent.
+        assertEquals(ThemeId.SIGNATURE, AppSettings.theme)
+        assertEquals(ThemeId.MIDNIGHT, AppSettings.nightTheme)
+        assertNull(AppSettings.accent)
         assertTrue(AppSettings.showClock && AppSettings.showGoogle && AppSettings.showVisualizer && AppSettings.showDock)
     }
 

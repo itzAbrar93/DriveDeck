@@ -107,6 +107,7 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         LocationRepo.start(this)
         BluetoothRepo.start(this)
+        NetworkRepo.start(this)
         startVisualizerIfWanted()
     }
 
@@ -217,7 +218,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         val theme = ThemeState.activeTheme()
-        val dash = DashboardActions(openSettings = { screen = Screen.SETTINGS }, requestBluetooth = ::requestBluetooth)
+        val dash = DashboardActions(openSettings = { screen = Screen.SETTINGS }, requestBluetooth = ::requestBluetooth,
+            openControls = { controlsOpen = true }, openStudio = { screen = Screen.STUDIO })
         Box(Modifier.fillMaxSize()) {
             LauncherFrame(screen, now, theme, dash, onNavigate = ::navigate, onControls = { controlsOpen = true }) {
                 AnimatedContent(

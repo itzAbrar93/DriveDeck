@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.border
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -136,6 +139,132 @@ private fun AlbumArt(img: ImageBitmap?, pkg: String?, modifier: Modifier) {
     }
 }
 
+/** Album art → player icon → gradient tile (live spectrum when the visualizer runs, else a glyph). */
+@Composable
+private fun CardArt(img: ImageBitmap?, pkg: String?, modifier: Modifier) {
+    val c = Sulley.colors
+    val levels by VisualizerRepo.levels.collectAsState()
+    val appIcon = rememberAppIcon(pkg?.takeUnless { MediaPolicy.isBluetoothPlayer(it, AppSettings.btAppPackage) })
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier.clip(shape)
+            .background(Brush.linearGradient(listOf(c.metallic.copy(alpha = 0.9f), c.cardHi, c.accent2.copy(alpha = if (c.gradients) 0.55f else 0.25f))))
+            .border(1.dp, c.edgeBrush, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(img, transitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(400)) }, label = "cardArt") { i ->
+            when {
+                i != null -> Image(i, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                appIcon != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Image(appIcon, null, Modifier.fillMaxSize(0.42f))
+                }
+                AppSettings.showVisualizer && levels != null -> AudioVisualizer(Modifier.fillMaxSize(0.62f), mirrored = true)
+                else -> Icon(Icons.Filled.GraphicEq, null, tint = c.accent, modifier = Modifier.fillMaxSize(0.5f))
+            }
+        }
+    }
+}
+
+/**
+ * The dashboard player card: source header with a source menu, artwork, title,
+ * artist, progress (only when the player reports it) and transport controls.
+ */
+@Composable
+fun MusicCard(modifier: Modifier) {
+    val ctx = LocalContext.current
+    val c = Sulley.colors
+    val np by MediaRepo.nowPlaying.collectAsState()
+    val access by MediaRepo.hasAccess.collectAsState()
+    val artImage = remember(np?.art) { np?.art?.asImageBitmap() }
+    val openPlayer = {
+        val pkg = np?.packageName ?: AppSettings.btAppPackage
+        if (pkg != null) Launchers.openPackage(ctx, pkg) else Launchers.openBluetooth(ctx)
+    }
+    val k = if (isCompactHeight()) 0.78f else 1f
+    GlassCard(modifier, glow = true, padding = (22 * k).dp) {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().height((48 * k).dp), verticalAlignment = Alignment.CenterVertically) {
+                val bt = np?.isBluetooth ?: true
+                Icon(if (bt) Icons.Filled.Bluetooth else Icons.Filled.MusicNote, null, tint = c.accent, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(if (np == null || bt) stringResource(R.string.media_bt_audio) else np!!.appName, color = c.text, fontSize = (22 * k).sp,
+                    fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                SourceMenu()
+            }
+            Spacer(Modifier.height((12 * k).dp))
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            // Square art, never more than 40% of the card's width (tall cards when the dock is on the side).
+            val artSize = minOf(maxHeight, maxWidth * 0.4f)
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                CardArt(artImage, np?.packageName, Modifier.size(artSize).pressable(onClick = openPlayer))
+                Spacer(Modifier.width((26 * k).dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    when {
+                        !access -> {
+                            Text(stringResource(R.string.media_need_access), color = c.text, fontSize = 19.sp, maxLines = 3)
+                            Spacer(Modifier.height(12.dp))
+                            Chip(Icons.Filled.MusicNote, stringResource(R.string.media_allow), { Launchers.openNotificationAccess(ctx) })
+                        }
+                        np == null || !np!!.hasTrack -> {
+                            Text(stringResource(R.string.media_nothing), color = c.text, fontSize = (28 * k).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Spacer(Modifier.height(4.dp))
+                            Text(stringResource(R.string.media_hint), color = c.textDim, fontSize = (16 * k).sp, maxLines = 2)
+                            Spacer(Modifier.height(12.dp))
+                            Chip(Icons.Filled.Bluetooth, stringResource(R.string.media_open_player), openPlayer)
+                        }
+                        else -> {
+                            AnimatedContent(np!!.title ?: "", transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(300)) },
+                                label = "cardTitle") { t ->
+                                Text(t, color = c.text, fontSize = (34 * k).sp, lineHeight = (38 * k).sp, fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            np!!.artist?.let {
+                                Spacer(Modifier.height(4.dp))
+                                Text(it, color = c.accent.copy(alpha = 0.85f), fontSize = (22 * k).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (np!!.hasProgress) {
+                                Spacer(Modifier.height((18 * k).dp))
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { ProgressBar(np) }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+            Spacer(Modifier.height((10 * k).dp))
+            // Shuffle and repeat are not offered: the platform MediaController has no API for them.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Controls(np, (76 * k).dp, gap = (64 * k).dp, side = 0.85f) }
+        }
+    }
+}
+
+/** ⋮ menu: pick the music source (automatic, or one of the active players). */
+@Composable
+private fun SourceMenu() {
+    val c = Sulley.colors
+    val sessions by MediaRepo.sessions.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    Box {
+        RoundButton(Icons.Filled.MoreVert, 48.dp, { open = true }, bg = Color.Transparent, tint = c.text,
+            contentDescription = stringResource(R.string.media_source))
+        DropdownMenu(open, { open = false }, containerColor = c.cardHi) {
+            val choose = { pkg: String? -> AppSettings.updateMediaSource(pkg); MediaRepo.reselect(); open = false }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.source_auto), fontSize = 18.sp,
+                    color = if (AppSettings.mediaSource == null) c.accent else c.text) },
+                onClick = { choose(null) }, modifier = Modifier.heightIn(min = TouchTarget),
+            )
+            sessions.forEach { s ->
+                DropdownMenuItem(
+                    text = { Text(s.appName, fontSize = 18.sp, color = if (AppSettings.mediaSource == s.packageName) c.accent else c.text) },
+                    leadingIcon = { Icon(if (s.isBluetooth) Icons.Filled.Bluetooth else Icons.Filled.MusicNote, null, tint = c.textDim) },
+                    onClick = { choose(s.packageName) }, modifier = Modifier.heightIn(min = TouchTarget),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun TrackInfo(np: NowPlaying?, layout: MusicLayout, openPlayer: () -> Unit) {
     val c = Sulley.colors
@@ -193,47 +322,54 @@ private fun ProgressBar(np: NowPlaying?) {
             Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(c.stroke)) {
                 Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(CircleShape).background(c.accentBrush))
             }
+            if (seekable) BoxWithConstraints(Modifier.fillMaxWidth()) {
+                Box(Modifier.offset(x = (maxWidth - 20.dp) * frac).size(20.dp).clip(CircleShape).background(c.accent)
+                    .align(Alignment.CenterStart))
+            }
         }
         Row(Modifier.fillMaxWidth()) {
-            Text(fmtMs(pos), color = c.textFaint, fontSize = 12.sp)
+            Text(fmtMs(pos), color = c.textDim, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
-            Text(fmtMs(dur), color = c.textFaint, fontSize = 12.sp)
+            Text(fmtMs(dur), color = c.textDim, fontSize = 14.sp)
         }
     }
 }
 
 @Composable
-private fun Controls(np: NowPlaying?, main: Dp) {
+private fun Controls(np: NowPlaying?, main: Dp, gap: Dp = main * 0.4f, side: Float = 0.78f) {
     val c = Sulley.colors
     val caps = np?.caps ?: MediaCaps.KEYS_ONLY
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Filled.SkipPrevious, main * 0.78f, MediaRepo::previous, bg = Color.Transparent, enabled = caps.previous,
+        RoundButton(Icons.Filled.SkipPrevious, main * side, MediaRepo::previous, bg = Color.Transparent, enabled = caps.previous,
             contentDescription = "Previous")
-        Spacer(Modifier.width(main * 0.4f))
+        Spacer(Modifier.width(gap))
         RoundButton(if (np?.isPlaying == true) Icons.Filled.Pause else Icons.Filled.PlayArrow, main, MediaRepo::playPause,
             brush = c.accentBrush, tint = c.onAccent, enabled = caps.playPause, contentDescription = "Play/Pause")
-        Spacer(Modifier.width(main * 0.4f))
-        RoundButton(Icons.Filled.SkipNext, main * 0.78f, MediaRepo::next, bg = Color.Transparent, enabled = caps.next,
+        Spacer(Modifier.width(gap))
+        RoundButton(Icons.Filled.SkipNext, main * side, MediaRepo::next, bg = Color.Transparent, enabled = caps.next,
             contentDescription = "Next")
     }
 }
 
 /** Real FFT bars from VisualizerRepo; renders nothing when no real data is available. */
 @Composable
-fun AudioVisualizer(modifier: Modifier) {
+fun AudioVisualizer(modifier: Modifier, mirrored: Boolean = false) {
     if (!AppSettings.showVisualizer) return
     val c = Sulley.colors
     val levels by VisualizerRepo.levels.collectAsState()
     AnimatedVisibility(levels != null, enter = fadeIn(), exit = fadeOut()) {
-        val l = levels ?: return@AnimatedVisibility
+        val all = levels ?: return@AnimatedVisibility
+        // The small art tile shows every other band so the bars stay readable.
+        val l = if (mirrored) all.filterIndexed { i, _ -> i % 2 == 0 } else all.toList()
         val brush = c.accentBrush
         Canvas(modifier) {
             val n = l.size
-            val gap = 4.dp.toPx()
+            val gap = (if (mirrored) 3 else 4).dp.toPx()
             val w = (size.width - gap * (n - 1)) / n
             for (i in 0 until n) {
                 val h = (size.height * (0.06f + 0.94f * l[i]))
-                drawRoundRect(brush, topLeft = Offset(i * (w + gap), size.height - h), size = Size(w, h),
+                val top = if (mirrored) (size.height - h) / 2 else size.height - h
+                drawRoundRect(brush, topLeft = Offset(i * (w + gap), top), size = Size(w, h),
                     cornerRadius = CornerRadius(w / 2, w / 2), alpha = 0.85f)
             }
         }

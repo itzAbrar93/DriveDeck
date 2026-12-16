@@ -60,8 +60,11 @@ class ScreenshotTest {
         AppsRepo._apps.value = colors.mapIndexed { i, col ->
             AppEntry("App $i", ComponentName("pkg$i", "pkg$i.Main"), gradient(col, col, 96).asImageBitmap())
         }
-        colors.indices.forEach { AppSettings.toggleDock("pkg$it/pkg$it.Main") }
+        NetworkRepo._kind.value = NetKind.WIFI
     }
+
+    /** Four sample favourites pinned to the dock. */
+    private fun favourites() = (0 until 4).forEach { AppSettings.toggleDock("pkg$it/pkg$it.Main") }
 
     private fun shot(name: String, theme: ThemeId, screen: Screen = Screen.HOME, body: @androidx.compose.runtime.Composable () -> Unit = {}) {
         AppSettings.updateTheme(theme)
@@ -90,7 +93,21 @@ class ScreenshotTest {
     @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun midnight_1280x720() = shot("midnight_1280x720_en", ThemeId.MIDNIGHT)
     @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun cockpit_1280x720() = shot("cockpit_1280x720_en", ThemeId.COCKPIT)
 
+    @Config(qualifiers = L) @Test fun favourites_en() { favourites(); shot("signature_favourites_en", ThemeId.SIGNATURE) }
+    @Config(qualifiers = L) @Test fun no_artwork_en() {
+        // A player without artwork and the visualizer off: the tile shows the plain glyph.
+        MediaRepo._nowPlaying.value = MediaRepo._nowPlaying.value!!.copy(art = null)
+        VisualizerRepo._levels.value = null
+        LocationRepo._speedKmh.value = 0f
+        shot("signature_no_artwork_en", ThemeId.SIGNATURE)
+    }
+    @Config(qualifiers = L) @Test fun nothing_playing_en() {
+        MediaRepo._nowPlaying.value = null
+        shot("signature_nothing_playing_en", ThemeId.SIGNATURE)
+    }
+
     @Config(qualifiers = L) @Test fun dock_left() {
+        favourites()
         AppSettings.updateDockPosition(DockPosition.LEFT)
         shot("signature_dock_left_en", ThemeId.SIGNATURE)
     }
