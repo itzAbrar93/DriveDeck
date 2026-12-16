@@ -1,89 +1,71 @@
 package com.drivedeck.app
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import com.drivedeck.app.data.AppSettings
-import com.drivedeck.app.data.Launchers
-import com.drivedeck.app.data.LocationRepo
-import com.drivedeck.app.data.MediaRepo
-import com.drivedeck.app.data.WeatherRepo
-import com.drivedeck.app.ui.AppsScreen
-import com.drivedeck.app.ui.C
-import com.drivedeck.app.ui.DriveDeckTheme
-import com.drivedeck.app.ui.HomeScreen
-import com.drivedeck.app.ui.SettingsScreen
-import com.drivedeck.app.ui.pressable
+import androidx.lifecycle.repeatOnLifecycle
+import com.drivedeck.app.data.*
+import com.drivedeck.app.ui.*
+import com.drivedeck.app.ui.widgets.DockTarget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-enum class Screen { HOME, APPS, SETTINGS }
-
 class MainActivity : AppCompatActivity() {
 
     private var screen by mutableStateOf(Screen.HOME)
+    private var controlsOpen by mutableStateOf(false)
+    private var tone: ToneGenerator? = null
 
-    private val locationPermission = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { if (LocationRepo.hasPermission(this)) LocationRepo.start(this) }
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        LocationRepo.start(this)
+        BluetoothRepo.refresh(this)
+        startVisualizerIfWanted()
+    }
+
+    private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: SecurityException) {}
+            AppSettings.updateBackground(BackgroundStyle.IMAGE, uri.toString())
+        }
+    }
+
+    /** Reload the drawer/dock when apps are installed or removed. */
+    private val packageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context, intent: Intent) { lifecycleScope.launch { AppsRepo.load(ctx) } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,19 +74,28 @@ class MainActivity : AppCompatActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.statusBars())
         }
-        savedInstanceState?.getString("screen")?.let { screen = Screen.valueOf(it) }
+        savedInstanceState?.getString("screen")?.let { runCatching { screen = Screen.valueOf(it) } }
 
-        if (!LocationRepo.hasPermission(this)) requestLocation()
-
+        askFirstLaunchPermissions()
+        tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, 90) } catch (_: Exception) { null }
         startSpeedAlerts()
+        ContextCompat.registerReceiver(this, packageReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED); addAction(Intent.ACTION_PACKAGE_REMOVED); addDataScheme("package")
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
+        lifecycleScope.launch { AppsRepo.load(this@MainActivity) }
         lifecycleScope.launch {
-            while (true) {
-                WeatherRepo.refresh(AppSettings.lastLat, AppSettings.lastLng)
-                delay(5 * 60_000)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    WeatherRepo.refresh(AppSettings.lastLat, AppSettings.lastLng)
+                    delay(5 * 60_000)
+                }
             }
         }
+        if (AppSettings.updateCheck) lifecycleScope.launch {
+            UpdateRepo.check(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        }
 
-        setContent { DriveDeckTheme { Root() } }
+        setContent { SulleyTheme { Root() } }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -112,119 +103,144 @@ class MainActivity : AppCompatActivity() {
         outState.putString("screen", screen.name)
     }
 
+    override fun onStart() {
+        super.onStart()
+        LocationRepo.start(this)
+        BluetoothRepo.start(this)
+        startVisualizerIfWanted()
+    }
+
     override fun onResume() {
         super.onResume()
         MediaRepo.refresh(this)
-        LocationRepo.start(this)
+        BluetoothRepo.refresh(this)
     }
 
-    override fun onNewIntent(intent: android.content.Intent) {
+    override fun onStop() {
+        super.onStop()
+        // Not visible: release GPS and the audio visualizer.
+        LocationRepo.stop()
+        VisualizerRepo.stop()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        tone?.release(); tone = null
+        try { unregisterReceiver(packageReceiver) } catch (_: Exception) {}
+    }
+
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Pressing the HOME key while we are the launcher returns to the dashboard.
+        // HOME key while Sulley is the launcher: back to the dashboard.
         screen = Screen.HOME
+        controlsOpen = false
     }
 
-    private fun requestLocation() = locationPermission.launch(
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-    )
+    private fun askFirstLaunchPermissions() {
+        val prefs = getSharedPreferences(AppSettings.PREFS, MODE_PRIVATE)
+        if (prefs.getBoolean("permsAsked", false)) return
+        prefs.edit().putBoolean("permsAsked", true).apply()
+        val wanted = buildList {
+            add(Manifest.permission.ACCESS_FINE_LOCATION); add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            if (Build.VERSION.SDK_INT >= 31) add(Manifest.permission.BLUETOOTH_CONNECT)
+            if (AppSettings.showVisualizer) add(Manifest.permission.RECORD_AUDIO)
+        }
+        permissions.launch(wanted.toTypedArray())
+    }
 
-    /** Beeps once when crossing the speed limit, then every 15 s while still over. */
+    private fun requestLocation() = permissions.launch(
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+
+    private fun requestBluetooth() {
+        if (Build.VERSION.SDK_INT >= 31 && !BluetoothRepo.hasPermission(this))
+            permissions.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT))
+        else Launchers.openBluetooth(this)
+    }
+
+    private fun requestVisualizer() = permissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+
+    private fun startVisualizerIfWanted() {
+        if (AppSettings.showVisualizer && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) VisualizerRepo.start(this)
+        else VisualizerRepo.stop()
+    }
+
+    /** Beeps once when crossing the limit, then every 15 s while still over. Only while visible. */
     private fun startSpeedAlerts() {
-        val tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, 90) } catch (_: Exception) { null }
         lifecycleScope.launch {
-            var lastBeep = 0L
-            var over = false
-            LocationRepo.speedKmh.collect { s ->
-                val limit = AppSettings.speedLimit
-                if (s == null || !AppSettings.speedAlertOn) { over = false; return@collect }
-                val now = System.currentTimeMillis()
-                if (s > limit) {
-                    if (!over || now - lastBeep > 15_000) {
-                        tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, 400)
-                        lastBeep = now
-                    }
-                    over = true
-                } else if (s < limit - 3) over = false
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var lastBeep = 0L
+                var over = false
+                LocationRepo.speedKmh.collect { s ->
+                    val limit = AppSettings.speedLimit
+                    if (s == null || !AppSettings.speedAlertOn) { over = false; return@collect }
+                    val now = System.currentTimeMillis()
+                    if (s > limit) {
+                        if (!over || now - lastBeep > 15_000) { tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, 400); lastBeep = now }
+                        over = true
+                    } else if (s < limit - 3) over = false
+                }
             }
+        }
+    }
+
+    private fun navigate(t: DockTarget) {
+        screen = when (t) {
+            DockTarget.HOME -> Screen.HOME
+            DockTarget.APPS -> Screen.APPS
+            DockTarget.STUDIO -> Screen.STUDIO
+            DockTarget.SETTINGS -> Screen.SETTINGS
         }
     }
 
     @Composable
     private fun Root() {
-        val ctx = LocalContext.current
-        val now by produceState(LocalDateTime.now()) {
+        // Minute-aligned ticker: nothing on screen shows seconds.
+        val now by produceState(LocalDateTime.now().withSecond(0).withNano(0)) {
             while (true) {
-                value = LocalDateTime.now()
-                delay(1000L - System.currentTimeMillis() % 1000L)
+                delay(60_000L - System.currentTimeMillis() % 60_000L)
+                value = LocalDateTime.now().withSecond(0).withNano(0)
             }
         }
-        BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
-        // Weather follows the car once we have a real position.
+        LaunchedEffect(now, AppSettings.lastLat, AppSettings.lastLng) {
+            ThemeState.sunDown = DayNight.isNight(now, AppSettings.lastLat, AppSettings.lastLng)
+        }
         LaunchedEffect(AppSettings.lastLat, AppSettings.lastLng) {
             WeatherRepo.refresh(AppSettings.lastLat, AppSettings.lastLng, force = true)
         }
-
-        Row(
-            Modifier.fillMaxSize().background(C.Bg).windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(14.dp)
-        ) {
-            Dock(
-                current = screen,
-                onSelect = { screen = it },
-                onMaps = { Launchers.openMaps(ctx) },
-                onPhone = { Launchers.openDialer(ctx) },
-                onBluetooth = { Launchers.openBluetooth(ctx) },
-            )
-            Spacer(Modifier.width(14.dp))
-            AnimatedContent(
-                screen,
-                transitionSpec = { (fadeIn(tween(250)) + scaleIn(tween(250), initialScale = 0.97f)) togetherWith fadeOut(tween(150)) },
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                label = "screen",
-            ) { s ->
-                when (s) {
-                    Screen.HOME -> HomeScreen(now, onOpenSettings = { screen = Screen.SETTINGS })
-                    Screen.APPS -> AppsScreen()
-                    Screen.SETTINGS -> SettingsScreen(onRequestLocation = ::requestLocation)
-                }
+        LaunchedEffect(AppSettings.showVisualizer) { startVisualizerIfWanted() }
+        BackHandler(enabled = controlsOpen || screen != Screen.HOME) {
+            when {
+                controlsOpen -> controlsOpen = false
+                screen == Screen.DIAGNOSTICS -> screen = Screen.SETTINGS
+                else -> screen = Screen.HOME
             }
         }
-    }
-}
 
-@Composable
-private fun Dock(
-    current: Screen,
-    onSelect: (Screen) -> Unit,
-    onMaps: () -> Unit,
-    onPhone: () -> Unit,
-    onBluetooth: () -> Unit,
-) {
-    Column(
-        Modifier.width(84.dp).fillMaxHeight().clip(RoundedCornerShape(26.dp)).background(C.Card).padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        DockItem(Icons.Filled.Home, stringResource(R.string.nav_home), current == Screen.HOME) { onSelect(Screen.HOME) }
-        DockItem(Icons.Filled.Map, stringResource(R.string.nav_maps), false, onMaps)
-        DockItem(Icons.Filled.Phone, stringResource(R.string.nav_phone), false, onPhone)
-        DockItem(Icons.Filled.Bluetooth, stringResource(R.string.nav_bluetooth), false, onBluetooth)
-        DockItem(Icons.Filled.Apps, stringResource(R.string.nav_apps), current == Screen.APPS) { onSelect(Screen.APPS) }
-        DockItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), current == Screen.SETTINGS) { onSelect(Screen.SETTINGS) }
-    }
-}
-
-@Composable
-private fun DockItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
-    Column(Modifier.pressable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(54.dp, 40.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (selected) C.Accent.copy(alpha = 0.18f) else Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, label, tint = if (selected) C.Accent else C.TextDim, modifier = Modifier.size(28.dp))
+        val theme = ThemeState.activeTheme()
+        val dash = DashboardActions(openSettings = { screen = Screen.SETTINGS }, requestBluetooth = ::requestBluetooth)
+        Box(Modifier.fillMaxSize()) {
+            LauncherFrame(screen, now, theme, dash, onNavigate = ::navigate, onControls = { controlsOpen = true }) {
+                AnimatedContent(
+                    screen,
+                    transitionSpec = { (fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.98f)) togetherWith fadeOut(tween(120)) },
+                    label = "screen",
+                ) { s ->
+                    when (s) {
+                        Screen.HOME -> Box(Modifier.fillMaxSize())
+                        Screen.APPS -> AppsScreen()
+                        Screen.STUDIO -> StudioScreen(now, onPickBackgroundImage = { pickImage.launch(arrayOf("image/*")) })
+                        Screen.SETTINGS -> SettingsScreen(SettingsActions(
+                            requestLocation = ::requestLocation, requestBluetooth = ::requestBluetooth,
+                            requestVisualizer = ::requestVisualizer, openDiagnostics = { screen = Screen.DIAGNOSTICS },
+                            openStudio = { screen = Screen.STUDIO },
+                        ))
+                        Screen.DIAGNOSTICS -> DiagnosticsScreen()
+                    }
+                }
+            }
+            AnimatedVisibility(controlsOpen, enter = fadeIn(), exit = fadeOut()) {
+                QuickControls(onDismiss = { controlsOpen = false })
+            }
         }
-        Spacer(Modifier.height(2.dp))
-        Text(label, color = if (selected) C.Accent else C.TextFaint, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

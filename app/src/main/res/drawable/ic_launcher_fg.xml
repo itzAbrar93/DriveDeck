@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Sulley mark: a geometric S drawn from two 270° arcs, plus an accent dot. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- gauge arc -->
-    <path android:strokeColor="@color/ic_fg" android:strokeWidth="6" android:strokeLineCap="round"
-        android:pathData="M33,68 A24,24 0 1,1 75,68" />
-    <!-- needle -->
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round"
-        android:pathData="M54,56 L66,42" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,56m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path android:strokeColor="#FFE7EFF8" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M66,41 A12,12 0 1,0 54,53 A12,12 0 1,1 42,65" />
+    <path android:fillColor="@color/ic_fg"
+        android:pathData="M71,31m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
 </vector>

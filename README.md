@@ -1,7 +1,12 @@
-# DriveDeck
+# Sulley · شلبي
 
-A dark, smooth home screen (launcher) for Android car head units.
-واجهة رئيسية داكنة وسلسة لشاشات السيارات بنظام أندرويد.
+*Made for the drive.* A launcher for Android car head units, designed around Bluetooth music and quick access to Google.
+Developed by Abrar Kanai.
+
+واجهة رئيسية لشاشات السيارات بنظام أندرويد، مصممة حول موسيقى البلوتوث والوصول السريع لـ Google.
+
+Formerly DriveDeck: same app ID and signing key, so it installs as an update. See [CHANGELOG](CHANGELOG.md),
+[architecture](docs/ARCHITECTURE.md) and [known limitations](docs/COMPATIBILITY.md).
 
 ## Features / المزايا
 - Now playing from Bluetooth / Spotify / any player, with controls — التحكم بالصوت من البلوتوث وأي مشغل
@@ -12,13 +17,16 @@ A dark, smooth home screen (launcher) for Android car head units.
 - App drawer with search — قائمة التطبيقات
 - English / العربية (full RTL)
 
+## Themes / الثيمات
+Signature · Minimal · Music · Cockpit · Midnight, customised in **Sulley Studio** (screenshots in `screenshots/`).
+
 ## Install / التثبيت
-1. Copy `DriveDeck-x.y.z.apk` to a USB stick, open it on the head unit and install
+1. Copy `Sulley-x.y.z.apk` to a USB stick, open it on the head unit and install
    (allow "unknown sources" if asked).
-2. Open DriveDeck → Settings:
-   - **Media access** → enable DriveDeck (needed to show the song).
+2. Open Sulley → Settings:
+   - **Media access** → enable Sulley (needed to show the song).
    - **Location** → allow.
-   - **Set as default home screen** → choose DriveDeck.
+   - **Set as default home screen** → choose Sulley.
 3. Settings → Saved places: enter home and work addresses.
 
 ## Build

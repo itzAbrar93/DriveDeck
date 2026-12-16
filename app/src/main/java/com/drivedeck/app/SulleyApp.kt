@@ -4,7 +4,7 @@ import android.app.Application
 import com.drivedeck.app.data.AppSettings
 import com.drivedeck.app.data.MediaRepo
 
-class DriveDeckApp : Application() {
+class SulleyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppSettings.init(this)

@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DriveDeck" parent="Theme.AppCompat.NoActionBar">
+    <style name="Theme.Sulley" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowShowWallpaper">false</item>
     </style>
-    <color name="bg">#FF07090D</color>
-    <color name="ic_bg">#FF0B0F16</color>
-    <color name="ic_fg">#FF22D3EE</color>
+    <color name="bg">#FF080F1B</color>
+    <color name="ic_bg">#FF080F1B</color>
+    <color name="ic_fg">#FF56C7ED</color>
+    <color name="ic_dot">#FF9868CF</color>
+    <color name="ic_metal">#FF123F83</color>
 </resources>
