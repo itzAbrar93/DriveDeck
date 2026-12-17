@@ -105,7 +105,7 @@ fun AppBackground(@Suppress("UNUSED_PARAMETER") theme: ThemeId) {
     val img by produceState<ImageBitmap?>(null, uri) { value = uri?.let { decodeBackground(ctx, it) } }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         img?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-        Box(Modifier.fillMaxSize().background(c.bg.copy(alpha = 0.72f)))
+        Box(Modifier.fillMaxSize().background(c.bg.copy(alpha = 0.6f)))
     }
 }
 

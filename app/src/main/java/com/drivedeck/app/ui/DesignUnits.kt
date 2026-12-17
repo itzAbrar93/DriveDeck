@@ -2,6 +2,7 @@ package com.drivedeck.app.ui
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -34,6 +35,12 @@ val Float.us: TextUnit @Composable @ReadOnlyComposable get() =
 fun ProvideDesignScale(content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val unit = minOf(maxWidth.value / 1280f, maxHeight.value / 720f).coerceIn(0.5f, 2f)
-        CompositionLocalProvider(LocalUnit provides unit) { content() }
+        // Material's default text style carries a fixed line height (24sp); scale it with
+        // the frame too, or rows grow taller than the design on smaller screens.
+        val base = LocalTextStyle.current
+        val fontScale = LocalDensity.current.fontScale
+        val style = if (base.lineHeight.isSp)
+            base.copy(lineHeight = (base.lineHeight.value * unit / fontScale).sp) else base
+        CompositionLocalProvider(LocalUnit provides unit, LocalTextStyle provides style) { content() }
     }
 }

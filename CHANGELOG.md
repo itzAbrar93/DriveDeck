@@ -4,6 +4,7 @@
 The Home and Apps screens rebuilt to match the owner's two-screen design, replacing the 1.2.0 look.
 
 ### Look
+- **Lighter palette (owner feedback):** day background #1F1B17, cards #2B2620, borders #3D362E; Midnight raised to the original day values with brighter text and accents.
 - **Palette:** background #15120F, cards #1F1B17, borders #2E2822, text #EFE6D6 / #A89B87; saffron #F2A93B primary with brick #E0643C and olive #8FA98A. Midnight is the dimmed night version of the same palette.
 - **Fonts:** Manrope for text, Big Shoulders Display for numbers (both SIL OFL). Space Grotesk and Doto removed.
 - **No gradients:** every card and button is a flat fill; the background is flat or the user's own image.

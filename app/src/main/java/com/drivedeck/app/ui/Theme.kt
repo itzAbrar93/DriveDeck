@@ -34,12 +34,12 @@ enum class BackgroundStyle { THEME, GLOW, METALLIC, SOLID, IMAGE }
 
 /** Sulley "Desert Night" colours. Flat: no gradients anywhere. */
 object Brand {
-    val Background = Color(0xFF15120F)
-    val Card = Color(0xFF1F1B17)
-    val Border = Color(0xFF2E2822)
+    val Background = Color(0xFF1F1B17)
+    val Card = Color(0xFF2B2620)
+    val Border = Color(0xFF3D362E)
     val Text = Color(0xFFEFE6D6)
-    val TextDim = Color(0xFFA89B87)
-    val TextFaint = Color(0xFF7D7262)
+    val TextDim = Color(0xFFB8AB96)
+    val TextFaint = Color(0xFF908471)
     /** Saffron: the main accent. */
     val Saffron = Color(0xFFF2A93B)
     /** Brick: secondary accent, also the over-limit colour. */
@@ -65,8 +65,8 @@ data class SulleyColors(
     val onAccent: Color,
     val olive: Color = Brand.Olive,
     /** Prayer card: deep olive fill, edge and text. */
-    val prayerBg: Color = Color(0xFF24301F),
-    val prayerStroke: Color = Color(0xFF344430),
+    val prayerBg: Color = Color(0xFF2D3B27),
+    val prayerStroke: Color = Color(0xFF42553C),
     val prayerText: Color = Color(0xFFB9CDB4),
     /** Always false now: the design is flat. Kept so older layouts compile unchanged. */
     val gradients: Boolean = false,
@@ -83,20 +83,20 @@ data class SulleyColors(
 object SulleyPalettes {
     private val signature = SulleyColors(
         theme = ThemeId.SIGNATURE,
-        bg = Brand.Background, card = Brand.Card, cardHi = Color(0xFF26211C), stroke = Brand.Border,
+        bg = Brand.Background, card = Brand.Card, cardHi = Color(0xFF332D26), stroke = Brand.Border,
         accent = Brand.Saffron, accent2 = Brand.Brick, metallic = Color(0xFF3A4A35),
         text = Brand.Text, textDim = Brand.TextDim, textFaint = Brand.TextFaint, onAccent = Brand.Background,
     )
-    private val minimal = signature.copy(theme = ThemeId.MINIMAL, bg = Color(0xFF100E0C), card = Color(0xFF1A1714), cardHi = Color(0xFF211D19))
+    private val minimal = signature.copy(theme = ThemeId.MINIMAL, bg = Color(0xFF1A1714), card = Color(0xFF25211C), cardHi = Color(0xFF2D2822))
     private val music = signature.copy(theme = ThemeId.MUSIC)
     private val cockpit = signature.copy(theme = ThemeId.COCKPIT)
     /** Low-brightness twin of Desert Night for after sunset. */
     private val midnight = SulleyColors(
         theme = ThemeId.MIDNIGHT,
-        bg = Color(0xFF0B0908), card = Color(0xFF141210), cardHi = Color(0xFF191613), stroke = Color(0xFF221E19),
-        accent = Color(0xFFB98232), accent2 = Color(0xFFA84B2D), metallic = Color(0xFF26301F),
-        text = Color(0xFFBDB3A3), textDim = Color(0xFF857A6A), textFaint = Color(0xFF5E554A), onAccent = Color(0xFF0B0908),
-        olive = Color(0xFF6C8068), prayerBg = Color(0xFF161D13), prayerStroke = Color(0xFF212B1E), prayerText = Color(0xFF8C9C88),
+        bg = Color(0xFF15120F), card = Color(0xFF1F1B17), cardHi = Color(0xFF26211C), stroke = Color(0xFF2E2822),
+        accent = Color(0xFFD99A3A), accent2 = Color(0xFFC75836), metallic = Color(0xFF26301F),
+        text = Color(0xFFDCD2C1), textDim = Color(0xFFA0937F), textFaint = Color(0xFF766B5C), onAccent = Color(0xFF15120F),
+        olive = Color(0xFF809879), prayerBg = Color(0xFF212B1D), prayerStroke = Color(0xFF314029), prayerText = Color(0xFFA5B8A0),
     )
 
     fun of(id: ThemeId, accentOverride: Color? = null): SulleyColors {
