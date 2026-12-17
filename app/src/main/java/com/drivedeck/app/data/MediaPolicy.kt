@@ -8,6 +8,9 @@ data class MediaCaps(
     val next: Boolean,
     val previous: Boolean,
     val seek: Boolean,
+    /** Custom action ids the player itself offers for shuffle / repeat (null = not offered). */
+    val shuffleAction: String? = null,
+    val repeatAction: String? = null,
 ) {
     companion object {
         /** No session: media-key fallback can try play/pause/skip, never seek. */
@@ -24,6 +27,10 @@ data class MediaCaps(
         }
     }
 }
+
+/** Finds a player's own shuffle / repeat custom actions by their id or label. Never guesses one that is not there. */
+fun findCustomAction(actions: List<Pair<String, String>>, word: String): String? =
+    actions.firstOrNull { (id, name) -> id.contains(word, ignoreCase = true) || name.contains(word, ignoreCase = true) }?.first
 
 /** Minimal session description, so selection can be tested without Android objects. */
 data class SessionInfo(val packageName: String, val playing: Boolean)

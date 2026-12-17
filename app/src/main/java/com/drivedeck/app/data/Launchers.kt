@@ -90,6 +90,10 @@ object Launchers {
         if (!start(ctx, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))) start(ctx, Intent(Settings.ACTION_SETTINGS))
     }
 
+    fun openWifi(ctx: Context) {
+        if (!start(ctx, Intent(android.provider.Settings.ACTION_WIFI_SETTINGS))) start(ctx, Intent(android.provider.Settings.ACTION_SETTINGS))
+    }
+
     fun openDialer(ctx: Context) {
         if (!start(ctx, Intent(Intent.ACTION_DIAL))) openBluetooth(ctx)
     }

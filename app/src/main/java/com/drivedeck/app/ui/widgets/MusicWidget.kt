@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.border
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -193,47 +196,54 @@ private fun ProgressBar(np: NowPlaying?) {
             Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(c.stroke)) {
                 Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(CircleShape).background(c.accentBrush))
             }
+            if (seekable) BoxWithConstraints(Modifier.fillMaxWidth()) {
+                Box(Modifier.offset(x = (maxWidth - 20.dp) * frac).size(20.dp).clip(CircleShape).background(c.accent)
+                    .align(Alignment.CenterStart))
+            }
         }
         Row(Modifier.fillMaxWidth()) {
-            Text(fmtMs(pos), color = c.textFaint, fontSize = 12.sp)
+            Text(fmtMs(pos), color = c.textDim, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
-            Text(fmtMs(dur), color = c.textFaint, fontSize = 12.sp)
+            Text(fmtMs(dur), color = c.textDim, fontSize = 14.sp)
         }
     }
 }
 
 @Composable
-private fun Controls(np: NowPlaying?, main: Dp) {
+private fun Controls(np: NowPlaying?, main: Dp, gap: Dp = main * 0.4f, side: Float = 0.78f) {
     val c = Sulley.colors
     val caps = np?.caps ?: MediaCaps.KEYS_ONLY
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Filled.SkipPrevious, main * 0.78f, MediaRepo::previous, bg = Color.Transparent, enabled = caps.previous,
+        RoundButton(Icons.Filled.SkipPrevious, main * side, MediaRepo::previous, bg = Color.Transparent, enabled = caps.previous,
             contentDescription = "Previous")
-        Spacer(Modifier.width(main * 0.4f))
+        Spacer(Modifier.width(gap))
         RoundButton(if (np?.isPlaying == true) Icons.Filled.Pause else Icons.Filled.PlayArrow, main, MediaRepo::playPause,
             brush = c.accentBrush, tint = c.onAccent, enabled = caps.playPause, contentDescription = "Play/Pause")
-        Spacer(Modifier.width(main * 0.4f))
-        RoundButton(Icons.Filled.SkipNext, main * 0.78f, MediaRepo::next, bg = Color.Transparent, enabled = caps.next,
+        Spacer(Modifier.width(gap))
+        RoundButton(Icons.Filled.SkipNext, main * side, MediaRepo::next, bg = Color.Transparent, enabled = caps.next,
             contentDescription = "Next")
     }
 }
 
 /** Real FFT bars from VisualizerRepo; renders nothing when no real data is available. */
 @Composable
-fun AudioVisualizer(modifier: Modifier) {
+fun AudioVisualizer(modifier: Modifier, mirrored: Boolean = false) {
     if (!AppSettings.showVisualizer) return
     val c = Sulley.colors
     val levels by VisualizerRepo.levels.collectAsState()
     AnimatedVisibility(levels != null, enter = fadeIn(), exit = fadeOut()) {
-        val l = levels ?: return@AnimatedVisibility
+        val all = levels ?: return@AnimatedVisibility
+        // The small art tile shows every other band so the bars stay readable.
+        val l = if (mirrored) all.filterIndexed { i, _ -> i % 2 == 0 } else all.toList()
         val brush = c.accentBrush
         Canvas(modifier) {
             val n = l.size
-            val gap = 4.dp.toPx()
+            val gap = (if (mirrored) 3 else 4).dp.toPx()
             val w = (size.width - gap * (n - 1)) / n
             for (i in 0 until n) {
                 val h = (size.height * (0.06f + 0.94f * l[i]))
-                drawRoundRect(brush, topLeft = Offset(i * (w + gap), size.height - h), size = Size(w, h),
+                val top = if (mirrored) (size.height - h) / 2 else size.height - h
+                drawRoundRect(brush, topLeft = Offset(i * (w + gap), top), size = Size(w, h),
                     cornerRadius = CornerRadius(w / 2, w / 2), alpha = 0.85f)
             }
         }

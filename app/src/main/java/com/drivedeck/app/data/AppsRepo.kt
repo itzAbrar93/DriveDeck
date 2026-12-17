@@ -11,7 +11,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
-data class AppEntry(val label: String, val component: ComponentName, val icon: ImageBitmap)
+data class AppEntry(
+    val label: String,
+    val component: ComponentName,
+    val icon: ImageBitmap,
+    val category: AppCategory = AppCategory.DAILY,
+)
 
 object AppsRepo {
     internal val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
@@ -29,6 +34,9 @@ object AppsRepo {
                         label = ri.loadLabel(pm).toString(),
                         component = ComponentName(ri.activityInfo.packageName, ri.activityInfo.name),
                         icon = ri.loadIcon(pm).toBitmap(px, px).asImageBitmap(),
+                        category = AppCategories.of(ri.activityInfo.packageName,
+                            if (android.os.Build.VERSION.SDK_INT >= 26) ri.activityInfo.applicationInfo.category
+                            else android.content.pm.ApplicationInfo.CATEGORY_UNDEFINED),
                     )
                 } catch (_: Exception) { null }
             }

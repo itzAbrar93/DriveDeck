@@ -8,7 +8,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import com.drivedeck.app.R
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
@@ -35,8 +44,8 @@ fun Screen.dockTarget(): DockTarget? = when (this) {
 }
 
 /**
- * Background + content + dock, with the dock at the bottom or on the physical
- * left/right edge (independent of language direction).
+ * The Sulley shell, drawn on the design's 1280×720 grid: top bar, the page, the dock and
+ * the footer. The dock sits at the bottom, or on the physical left/right edge.
  */
 @Composable
 fun LauncherFrame(
@@ -51,60 +60,52 @@ fun LauncherFrame(
     val dir = LocalLayoutDirection.current
     Box(Modifier.fillMaxSize()) {
         AppBackground(theme)
-        val body: @Composable (Modifier) -> Unit = { m ->
-            Box(m) { if (screen == Screen.HOME) Dashboard(theme, now, actions) else content() }
-        }
-        val dock: @Composable (Boolean) -> Unit = { vertical ->
-            AppDock(vertical, screen.dockTarget(), showMiniPlayer = screen != Screen.HOME, onNavigate = onNavigate, onControls = onControls)
-        }
-        val pad = Modifier.fillMaxSize().padding(14.dp)
-        when {
-            !AppSettings.showDock -> body(pad)
-            AppSettings.dockPosition == DockPosition.BOTTOM -> Column(pad) {
-                body(Modifier.fillMaxWidth().weight(1f))
-                Spacer(Modifier.height(12.dp))
-                dock(false)
+        ProvideDesignScale {
+            val body: @Composable (Modifier) -> Unit = { m ->
+                Box(m) { if (screen == Screen.HOME) Dashboard(theme, now, actions) else content() }
             }
-            else -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(pad) {
-                    val left = AppSettings.dockPosition == DockPosition.LEFT
-                    if (left) { dock(true); Spacer(Modifier.width(12.dp)) }
-                    CompositionLocalProvider(LocalLayoutDirection provides dir) { body(Modifier.weight(1f).fillMaxHeight()) }
-                    if (!left) { Spacer(Modifier.width(12.dp)); dock(true) }
+            Column(Modifier.fillMaxSize().padding(start = 24.u, end = 24.u, top = 24.u, bottom = 18.u),
+                verticalArrangement = Arrangement.spacedBy(18.u)) {
+                TopBar(now, actions, appsSearch = screen == Screen.APPS)
+                when {
+                    !AppSettings.showDock -> body(Modifier.fillMaxWidth().weight(1f))
+                    AppSettings.dockPosition == DockPosition.BOTTOM -> {
+                        body(Modifier.fillMaxWidth().weight(1f))
+                        Dock(screen.dockTarget(), vertical = false, onNavigate = onNavigate)
+                    }
+                    else -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(18.u)) {
+                            val left = AppSettings.dockPosition == DockPosition.LEFT
+                            CompositionLocalProvider(LocalLayoutDirection provides dir) {
+                                if (left) Dock(screen.dockTarget(), vertical = true, onNavigate = onNavigate)
+                            }
+                            CompositionLocalProvider(LocalLayoutDirection provides dir) { body(Modifier.weight(1f).fillMaxHeight()) }
+                            CompositionLocalProvider(LocalLayoutDirection provides dir) {
+                                if (!left) Dock(screen.dockTarget(), vertical = true, onNavigate = onNavigate)
+                            }
+                        }
+                    }
                 }
+                Footer()
             }
         }
     }
 }
 
-private fun BackgroundStyle.resolve(theme: ThemeId) = if (this != BackgroundStyle.THEME) this else when (theme) {
-    ThemeId.SIGNATURE, ThemeId.MUSIC -> BackgroundStyle.GLOW
-    ThemeId.COCKPIT -> BackgroundStyle.METALLIC
-    ThemeId.MINIMAL, ThemeId.MIDNIGHT -> BackgroundStyle.SOLID
-}
-
+/** Flat colour (the design has no gradients), or the user's own picture under a dark veil. */
 @Composable
-fun AppBackground(theme: ThemeId) {
+fun AppBackground(@Suppress("UNUSED_PARAMETER") theme: ThemeId) {
     val c = Sulley.colors
-    when (AppSettings.background.resolve(theme)) {
-        BackgroundStyle.SOLID, BackgroundStyle.THEME -> Box(Modifier.fillMaxSize().background(c.bg))
-        BackgroundStyle.METALLIC -> Box(Modifier.fillMaxSize().background(c.bg).background(
-            Brush.verticalGradient(0f to c.metallic.copy(alpha = 0.32f), 0.45f to c.bg, 1f to c.bg)))
-        BackgroundStyle.GLOW -> Canvas(Modifier.fillMaxSize().background(c.bg)) {
-            drawRect(Brush.radialGradient(listOf(c.metallic.copy(alpha = 0.55f), c.bg.copy(alpha = 0f)),
-                center = Offset(size.width * 0.12f, size.height * 0.05f), radius = size.width * 0.6f))
-            drawRect(Brush.radialGradient(listOf(c.accent2.copy(alpha = 0.16f), c.bg.copy(alpha = 0f)),
-                center = Offset(size.width * 0.95f, size.height * 1.0f), radius = size.width * 0.5f))
-        }
-        BackgroundStyle.IMAGE -> {
-            val ctx = LocalContext.current
-            val uri = AppSettings.backgroundUri
-            val img by produceState<ImageBitmap?>(null, uri) { value = uri?.let { decodeBackground(ctx, it) } }
-            Box(Modifier.fillMaxSize().background(c.bg)) {
-                img?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-                Box(Modifier.fillMaxSize().background(c.bg.copy(alpha = 0.62f)))
-            }
-        }
+    if (AppSettings.background != BackgroundStyle.IMAGE) {
+        Box(Modifier.fillMaxSize().background(c.bg))
+        return
+    }
+    val ctx = LocalContext.current
+    val uri = AppSettings.backgroundUri
+    val img by produceState<ImageBitmap?>(null, uri) { value = uri?.let { decodeBackground(ctx, it) } }
+    Box(Modifier.fillMaxSize().background(c.bg)) {
+        img?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        Box(Modifier.fillMaxSize().background(c.bg.copy(alpha = 0.6f)))
     }
 }
 

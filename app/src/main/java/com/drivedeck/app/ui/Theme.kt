@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -29,14 +32,20 @@ enum class DockPosition { BOTTOM, LEFT, RIGHT }
 
 enum class BackgroundStyle { THEME, GLOW, METALLIC, SOLID, IMAGE }
 
-/** Sulley brand colours. */
+/** Sulley "Desert Night" colours. Flat: no gradients anywhere. */
 object Brand {
-    val Background = Color(0xFF080D17)
-    val Card = Color(0xFF162032)
-    val Blue = Color(0xFF56C7ED)
-    val Metallic = Color(0xFF123F83)
-    val Purple = Color(0xFF9868CF)
-    val Text = Color(0xFFE7EFF8)
+    val Background = Color(0xFF1F1B17)
+    val Card = Color(0xFF2B2620)
+    val Border = Color(0xFF3D362E)
+    val Text = Color(0xFFEFE6D6)
+    val TextDim = Color(0xFFB8AB96)
+    val TextFaint = Color(0xFF908471)
+    /** Saffron: the main accent. */
+    val Saffron = Color(0xFFF2A93B)
+    /** Brick: secondary accent, also the over-limit colour. */
+    val Brick = Color(0xFFE0643C)
+    /** Olive: connected/ok states and the prayer card. */
+    val Olive = Color(0xFF8FA98A)
 }
 
 /** Colour tokens. Read them with `Sulley.colors` inside composables. */
@@ -54,40 +63,40 @@ data class SulleyColors(
     val textDim: Color,
     val textFaint: Color,
     val onAccent: Color,
-    /** Decorative glow/gradient allowed (off for Minimal and Midnight). */
-    val gradients: Boolean,
+    val olive: Color = Brand.Olive,
+    /** Prayer card: deep olive fill, edge and text. */
+    val prayerBg: Color = Color(0xFF2D3B27),
+    val prayerStroke: Color = Color(0xFF42553C),
+    val prayerText: Color = Color(0xFFB9CDB4),
+    /** Always false now: the design is flat. Kept so older layouts compile unchanged. */
+    val gradients: Boolean = false,
 ) {
-    val warn get() = Color(0xFFF5B942)
-    val danger get() = Color(0xFFFF5A5F)
-    val good get() = Color(0xFF3DD9A0)
-    val cardBrush: Brush get() = if (gradients) Brush.verticalGradient(listOf(cardHi, card)) else Brush.verticalGradient(listOf(card, card))
-    val accentBrush: Brush get() = if (gradients) Brush.linearGradient(listOf(accent, accent2)) else Brush.linearGradient(listOf(accent, accent))
+    val warn get() = accent
+    val danger get() = accent2
+    val good get() = olive
+    val cardBrush: Brush get() = SolidColor(card)
+    val glassBrush: Brush get() = SolidColor(card)
+    val edgeBrush: Brush get() = SolidColor(stroke)
+    val accentBrush: Brush get() = SolidColor(accent)
 }
 
 object SulleyPalettes {
     private val signature = SulleyColors(
         theme = ThemeId.SIGNATURE,
-        bg = Brand.Background, card = Brand.Card, cardHi = Color(0xFF1B2940), stroke = Color(0xFF22324C),
-        accent = Brand.Blue, accent2 = Brand.Purple, metallic = Brand.Metallic,
-        text = Brand.Text, textDim = Color(0xFF9DB0C7), textFaint = Color(0xFF66799A),
-        onAccent = Brand.Background, gradients = true,
+        bg = Brand.Background, card = Brand.Card, cardHi = Color(0xFF332D26), stroke = Brand.Border,
+        accent = Brand.Saffron, accent2 = Brand.Brick, metallic = Color(0xFF3A4A35),
+        text = Brand.Text, textDim = Brand.TextDim, textFaint = Brand.TextFaint, onAccent = Brand.Background,
     )
-    private val minimal = signature.copy(
-        theme = ThemeId.MINIMAL, bg = Color(0xFF05080F), card = Color(0xFF0F1622), cardHi = Color(0xFF131B29),
-        stroke = Color(0xFF1B2433), gradients = false,
-    )
-    private val music = signature.copy(theme = ThemeId.MUSIC, bg = Color(0xFF050A13), card = Color(0xFF111A2A))
-    private val cockpit = signature.copy(
-        theme = ThemeId.COCKPIT, bg = Color(0xFF05090F), card = Color(0xFF0F1828), cardHi = Color(0xFF15233A),
-        stroke = Color(0xFF1D2E48), accent2 = Color(0xFFFF8A3D),
-    )
-    /** Low-brightness: near-black, dimmed text, no gradients. */
+    private val minimal = signature.copy(theme = ThemeId.MINIMAL, bg = Color(0xFF1A1714), card = Color(0xFF25211C), cardHi = Color(0xFF2D2822))
+    private val music = signature.copy(theme = ThemeId.MUSIC)
+    private val cockpit = signature.copy(theme = ThemeId.COCKPIT)
+    /** Low-brightness twin of Desert Night for after sunset. */
     private val midnight = SulleyColors(
         theme = ThemeId.MIDNIGHT,
-        bg = Color(0xFF000000), card = Color(0xFF080B11), cardHi = Color(0xFF0D1118), stroke = Color(0xFF151A22),
-        accent = Color(0xFF3E93B0), accent2 = Color(0xFF6E4E96), metallic = Color(0xFF0C2A57),
-        text = Color(0xFFAEB8C5), textDim = Color(0xFF6E7987), textFaint = Color(0xFF454E5A),
-        onAccent = Color(0xFF000000), gradients = false,
+        bg = Color(0xFF15120F), card = Color(0xFF1F1B17), cardHi = Color(0xFF26211C), stroke = Color(0xFF2E2822),
+        accent = Color(0xFFD99A3A), accent2 = Color(0xFFC75836), metallic = Color(0xFF26301F),
+        text = Color(0xFFDCD2C1), textDim = Color(0xFFA0937F), textFaint = Color(0xFF766B5C), onAccent = Color(0xFF15120F),
+        olive = Color(0xFF809879), prayerBg = Color(0xFF212B1D), prayerStroke = Color(0xFF314029), prayerText = Color(0xFFA5B8A0),
     )
 
     fun of(id: ThemeId, accentOverride: Color? = null): SulleyColors {
@@ -101,14 +110,14 @@ object SulleyPalettes {
         if (accentOverride == null) return base
         // Midnight keeps its low brightness: the chosen accent is dimmed.
         val a = if (id == ThemeId.MIDNIGHT) accentOverride.copy(
-            red = accentOverride.red * 0.78f, green = accentOverride.green * 0.78f, blue = accentOverride.blue * 0.78f,
+            red = accentOverride.red * 0.76f, green = accentOverride.green * 0.76f, blue = accentOverride.blue * 0.76f,
         ) else accentOverride
         return base.copy(accent = a)
     }
 
-    /** Accent swatches in Sulley Studio (null = theme default). */
+    /** Accent swatches in Sulley Studio (null = theme default, saffron). */
     val accentChoices: List<Color?> = listOf(
-        null, Color(0xFFE4A257), Brand.Blue, Brand.Purple, Color(0xFF3DD9A0), Color(0xFFFF6B6B), Color(0xFFF2D16B), Brand.Text,
+        null, Brand.Brick, Brand.Olive, Brand.Text, Color(0xFF56C7ED), Color(0xFF9868CF),
     )
 }
 
@@ -128,16 +137,22 @@ object Sulley {
         @Composable @ReadOnlyComposable get() = LocalSulleyColors.current
 }
 
+@OptIn(ExperimentalTextApi::class)
 object Fonts {
-    val Ui = FontFamily(
-        Font(R.font.space_grotesk_regular, FontWeight.Normal),
-        Font(R.font.space_grotesk_medium, FontWeight.Medium),
-        Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
-        Font(R.font.space_grotesk_bold, FontWeight.Bold),
-    )
-    /** Dot-matrix display face for the clock and speed (Latin digits only). */
-    val Dot = FontFamily(Font(R.font.doto_bold, FontWeight.Bold))
+    private fun manrope(w: Int) = Font(R.font.manrope, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+    private fun shoulders(w: Int) = Font(R.font.big_shoulders_display, FontWeight(w),
+        variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+
+    /** Manrope for all text (variable font, 400–800). Arabic falls back to the system face. */
+    val Ui = FontFamily(manrope(400), manrope(500), manrope(600), manrope(700), manrope(800))
+    /** Big Shoulders Display for numbers: clock, speed, prayer time, temperature. */
+    val Num = FontFamily(shoulders(600), shoulders(800))
+    @Deprecated("Use Num", ReplaceWith("Num")) val Dot get() = Num
 }
+
+/** Short screens (1280x720 units report about 480dp high): tighter type and spacing. */
+@Composable
+fun isCompactHeight(): Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 560
 
 /** Colours for the current settings + time of day. */
 @Composable
