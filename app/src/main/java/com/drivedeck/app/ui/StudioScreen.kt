@@ -152,12 +152,12 @@ private fun AccentSection() {
 private fun BackgroundSection(onPickImage: () -> Unit) {
     Section(stringResource(R.string.set_background)) {
         val opts = listOf(
-            BackgroundStyle.THEME to R.string.bg_theme, BackgroundStyle.GLOW to R.string.bg_glow,
-            BackgroundStyle.METALLIC to R.string.bg_metallic, BackgroundStyle.SOLID to R.string.bg_solid,
+            // The design is flat: the theme's plain colour, or your own picture.
+            BackgroundStyle.THEME to R.string.bg_theme,
             BackgroundStyle.IMAGE to R.string.bg_image,
         )
         FlowRowCompat(opts) { (style, label) ->
-            Segment(stringResource(label), AppSettings.background == style) {
+            Segment(stringResource(label), AppSettings.background == style || (style == BackgroundStyle.THEME && AppSettings.background != BackgroundStyle.IMAGE)) {
                 if (style == BackgroundStyle.IMAGE) onPickImage() else AppSettings.updateBackground(style)
             }
         }

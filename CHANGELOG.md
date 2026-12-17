@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.0 — Desert Night
+The Home and Apps screens rebuilt to match the owner's two-screen design, replacing the 1.2.0 look.
+
+### Look
+- **Palette:** background #15120F, cards #1F1B17, borders #2E2822, text #EFE6D6 / #A89B87; saffron #F2A93B primary with brick #E0643C and olive #8FA98A. Midnight is the dimmed night version of the same palette.
+- **Fonts:** Manrope for text, Big Shoulders Display for numbers (both SIL OFL). Space Grotesk and Doto removed.
+- **No gradients:** every card and button is a flat fill; the background is flat or the user's own image.
+- **Layout:** sized on a 1280×720 design grid and scaled for 1024×600 and smaller screens.
+
+### Home
+- Top bar: `sulley` wordmark, search pill (Google search, mic for voice search), Bluetooth and network status, live time (tap for volume and brightness).
+- Clock card with real date and Hijri date; cream weather card with the real city name from the GPS position.
+- Now Playing card: source header with menu, artwork (decorative sunset tile when the player sends none), title, artist, album, seekable progress, and controls. Play/pause, previous and next follow what the player supports. Shuffle and repeat appear active only when the player itself offers them as custom actions.
+- Next prayer card (real times and countdown, tap for the whole day) and GPS speed card (Parked / Driving, brick above the speed limit, "--" without a fix).
+
+### Apps
+- New Apps page with a working category filter: All, Driving, Media, Calls, Daily. Categories come from Android's app category, then the package name.
+- Built-in tiles for Prayer times, Weather and Fuel stations, with live subtitles.
+- The search pill filters apps on this page. Long-press an app to pin it to the dock.
+
+### Navigation
+- The bottom bar switches between Home and Apps; Maps opens Google Maps (long-press for Home, Work and Fuel shortcuts); Music, Phone and Settings open their screens.
+
 ## 1.2.0 — New dashboard
 A new main dashboard, closer to CarPlay: glass cards, labelled dock, and the music card in the centre.
 

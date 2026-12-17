@@ -29,6 +29,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -205,8 +207,13 @@ class MainActivity : AppCompatActivity() {
         LaunchedEffect(now, AppSettings.lastLat, AppSettings.lastLng) {
             ThemeState.sunDown = DayNight.isNight(now, AppSettings.lastLat, AppSettings.lastLng)
         }
+        val ctx = LocalContext.current
+        val locale = LocalConfiguration.current.locales[0]
         LaunchedEffect(AppSettings.lastLat, AppSettings.lastLng) {
             WeatherRepo.refresh(AppSettings.lastLat, AppSettings.lastLng, force = true)
+        }
+        LaunchedEffect(AppSettings.lastLat, AppSettings.lastLng, locale) {
+            PlaceRepo.refresh(ctx, AppSettings.lastLat, AppSettings.lastLng, locale)
         }
         LaunchedEffect(AppSettings.showVisualizer) { startVisualizerIfWanted() }
         BackHandler(enabled = controlsOpen || screen != Screen.HOME) {
@@ -229,7 +236,7 @@ class MainActivity : AppCompatActivity() {
                 ) { s ->
                     when (s) {
                         Screen.HOME -> Box(Modifier.fillMaxSize())
-                        Screen.APPS -> AppsScreen()
+                        Screen.APPS -> AppsScreen(now)
                         Screen.STUDIO -> StudioScreen(now, onPickBackgroundImage = { pickImage.launch(arrayOf("image/*")) })
                         Screen.SETTINGS -> SettingsScreen(SettingsActions(
                             requestLocation = ::requestLocation, requestBluetooth = ::requestBluetooth,

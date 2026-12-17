@@ -157,7 +157,7 @@
     <string name="dock_left">يسار</string>
     <string name="dock_right">يمين</string>
     <string name="dock_position">مكان الشريط</string>
-    <string name="fonts_licence">الخطوط: Space Grotesk و Doto (رخصة SIL المفتوحة 1.1)</string>
+    <string name="fonts_licence">الخطوط: Manrope و Big Shoulders Display (رخصة SIL المفتوحة 1.1)</string>
     <string name="km">كم</string>
     <string name="media_open_player">فتح المشغل</string>
     <string name="media_source">مصدر الصوت</string>
@@ -201,4 +201,22 @@
     <string name="net_wifi">متصل بالواي فاي</string>
     <string name="net_cell">بيانات الجوال</string>
     <string name="net_none">غير متصل</string>
+    <string name="search_destination">ابحث أو قل وجهتك</string>
+    <string name="search_apps">ابحث في التطبيقات</string>
+    <string name="now_playing_fmt">يعمل الآن · %s</string>
+    <string name="next_prayer">الصلاة القادمة</string>
+    <string name="speed_parked">متوقفة</string>
+    <string name="speed_driving">تسير</string>
+    <string name="cat_all">الكل</string>
+    <string name="cat_driving">القيادة</string>
+    <string name="cat_media">الوسائط</string>
+    <string name="cat_calls">الاتصال</string>
+    <string name="cat_daily">يومي</string>
+    <string name="tile_prayer">أوقات الصلاة</string>
+    <string name="tile_weather">الطقس</string>
+    <string name="tile_fuel">محطات الوقود</string>
+    <string name="tile_fuel_sub">الأقرب على الخرائط</string>
+    <string name="playing_now">يعمل الآن</string>
+    <string name="weather_none">لا يوجد طقس بعد</string>
+    <string name="apps_none">لا توجد تطبيقات مطابقة</string>
 </resources>

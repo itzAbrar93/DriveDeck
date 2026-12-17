@@ -208,7 +208,10 @@ object MediaRepo {
             appName = label(c.packageName),
             packageName = c.packageName,
             // Some players publish no actions at all; then let the user try the basics.
-            caps = st?.actions?.takeIf { it != 0L }?.let { MediaCaps.fromActions(it) } ?: MediaCaps.KEYS_ONLY,
+            caps = (st?.actions?.takeIf { it != 0L }?.let { MediaCaps.fromActions(it) } ?: MediaCaps.KEYS_ONLY).let { caps ->
+                val custom = st?.customActions.orEmpty().map { it.action to it.name.toString() }
+                caps.copy(shuffleAction = findCustomAction(custom, "shuffle"), repeatAction = findCustomAction(custom, "repeat"))
+            },
             isBluetooth = MediaPolicy.isBluetoothPlayer(c.packageName, AppSettings.btAppPackage),
         )
     }
@@ -244,6 +247,11 @@ object MediaRepo {
 
     fun next() { controller?.transportControls?.skipToNext() ?: sendKey(KeyEvent.KEYCODE_MEDIA_NEXT) }
     fun previous() { controller?.transportControls?.skipToPrevious() ?: sendKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+
+    /** Sends one of the player's own custom actions (shuffle / repeat). */
+    fun customAction(action: String?) {
+        if (action != null) controller?.transportControls?.sendCustomAction(action, null)
+    }
 
     /** Ignored unless the player advertises ACTION_SEEK_TO. */
     fun seekTo(ms: Long): Boolean {
