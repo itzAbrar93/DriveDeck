@@ -56,13 +56,13 @@ jobs:
           CODE=$((1000 + GITHUB_RUN_NUMBER))
           SUFFIX=$([ "$IS_RELEASE" = "true" ] && echo "" || echo "-test")
           mkdir -p out
-          cp app/build/outputs/apk/release/*-release.apk "out/Sulley-$V-build$CODE$SUFFIX.apk"
+          cp app/build/outputs/apk/release/*-release.apk "out/Shalaby-$V-build$CODE$SUFFIX.apk"
           echo "SULLEY_VERSION=$V" >> "$GITHUB_ENV"
           echo "SULLEY_CODE=$CODE" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Sulley-apk
+          name: Shalaby-apk
           path: out/*.apk
 
       - name: Publish release
@@ -71,5 +71,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$SULLEY_VERSION-build$SULLEY_CODE" out/*.apk \
-            --title "Sulley $SULLEY_VERSION (build $SULLEY_CODE)" \
+            --title "Shalaby $SULLEY_VERSION (build $SULLEY_CODE)" \
             --notes "Automatic signed build from ${GITHUB_SHA::7}. See CHANGELOG.md." --latest

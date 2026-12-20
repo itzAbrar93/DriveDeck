@@ -1,4 +1,4 @@
-# Sulley · شلبي
+# Shalaby · شلبي
 
 *Made for the drive.* A launcher for Android car head units, designed around Bluetooth music and quick access to Google.
 Developed by Abrar Kanai.
@@ -18,15 +18,15 @@ Formerly DriveDeck: same app ID and signing key, so it installs as an update. Se
 - English / العربية (full RTL)
 
 ## Themes / الثيمات
-Signature · Minimal · Music · Cockpit · Midnight, customised in **Sulley Studio** (screenshots in `screenshots/`).
+Signature · Minimal · Music · Cockpit · Midnight, customised in **Shalaby Studio** (screenshots in `screenshots/`).
 
 ## Install / التثبيت
-1. Copy `Sulley-x.y.z.apk` to a USB stick, open it on the head unit and install
+1. Copy `Shalaby-x.y.z.apk` to a USB stick, open it on the head unit and install
    (allow "unknown sources" if asked).
-2. Open Sulley → Settings:
-   - **Media access** → enable Sulley (needed to show the song).
+2. Open Shalaby → Settings:
+   - **Media access** → enable Shalaby (needed to show the song).
    - **Location** → allow.
-   - **Set as default home screen** → choose Sulley.
+   - **Set as default home screen** → choose Shalaby.
 3. Settings → Saved places: enter home and work addresses.
 
 ## Build

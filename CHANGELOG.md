@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — Shalaby
+- The English name is now **Shalaby** (Arabic stays شلبي): app name, `shalaby` wordmark, Shalaby Studio and theme names, and release file names (`Shalaby-x.y.z-buildN.apk`).
+- Package `com.drivedeck.app`, signing key and saved settings are unchanged, so it installs over Sulley.
+
 ## 1.3.0 — Desert Night
 The Home and Apps screens rebuilt to match the owner's two-screen design, replacing the 1.2.0 look.
 
