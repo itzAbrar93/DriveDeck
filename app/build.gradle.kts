@@ -5,7 +5,7 @@ plugins {
     id("io.github.takahirom.roborazzi")
 }
 
-base { archivesName.set("Sulley") }
+base { archivesName.set("Shalaby") }
 
 android {
     namespace = "com.drivedeck.app"
@@ -18,7 +18,7 @@ android {
         // Published 1.0.0 builds used versionCode 1. CI builds use 1000 + run number so
         // every GitHub build is newer than any local test build (110).
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 1000 + it } ?: 120
-        versionName = "1.3.0"
+        versionName = "1.3.1"
     }
 
     signingConfigs {

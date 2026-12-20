@@ -103,7 +103,7 @@ object UpdateRepo {
     suspend fun download(ctx: Context, r: ReleaseInfo) = withContext(Dispatchers.IO) {
         try {
             val dir = File(ctx.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-            val out = File(dir, "Sulley-update.apk")
+            val out = File(dir, "Shalaby-update.apk")
             val conn = URL(r.apkUrl).openConnection() as HttpURLConnection
             conn.instanceFollowRedirects = true
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: r.sizeBytes

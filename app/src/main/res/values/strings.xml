@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sulley</string>
+    <string name="app_name">Shalaby</string>
     <string name="nav_home">Home</string>
     <string name="nav_maps">Maps</string>
     <string name="nav_apps">Apps</string>
@@ -89,15 +89,15 @@
     <string name="bt_allow">Allow Bluetooth</string>
     <string name="volume">Volume</string>
     <string name="brightness">Brightness</string>
-    <string name="brightness_window">Applies while Sulley is open</string>
+    <string name="brightness_window">Applies while Shalaby is open</string>
     <string name="brightness_allow">Allow system brightness</string>
-    <string name="theme_signature">Sulley Signature</string>
+    <string name="theme_signature">Shalaby Signature</string>
     <string name="theme_signature_d">Music and shortcuts</string>
-    <string name="theme_midnight">Sulley Midnight</string>
+    <string name="theme_midnight">Shalaby Midnight</string>
     <string name="theme_midnight_d">Low brightness for night driving</string>
-    <string name="theme_cockpit">Sulley Cockpit</string>
+    <string name="theme_cockpit">Shalaby Cockpit</string>
     <string name="theme_cockpit_d">GPS speed and trip</string>
-    <string name="theme_music">Sulley Music</string>
+    <string name="theme_music">Shalaby Music</string>
     <string name="theme_music_d">Full-screen music</string>
     <string name="set_theme">Theme</string>
     <string name="set_daynight">Day &amp; night</string>
@@ -131,7 +131,7 @@
     <string name="locked_title">Available when parked</string>
     <string name="locked_body">Settings unlock when the car is stopped, to keep your eyes on the road.</string>
     <string name="visualizer_unsupported">This head unit does not share its audio output</string>
-    <string name="theme_minimal">Sulley Minimal</string>
+    <string name="theme_minimal">Shalaby Minimal</string>
     <string name="theme_minimal_d">Clock, music and Google</string>
     <string name="bt_app">Head unit Bluetooth app</string>
     <string name="bt_on_state">On</string>
@@ -173,12 +173,12 @@
     <string name="source_auto">Automatic (Bluetooth first)</string>
     <string name="studio_desc">Themes, colours, widgets and dock</string>
     <string name="studio_preview">Live preview</string>
-    <string name="studio_title">Sulley Studio</string>
+    <string name="studio_title">Shalaby Studio</string>
     <string name="trip_title">Trip</string>
-    <string name="update_auto">Check for updates when Sulley starts</string>
+    <string name="update_auto">Check for updates when Shalaby starts</string>
     <string name="update_available_fmt">Available: %s</string>
     <string name="update_checking">Checking…</string>
-    <string name="update_confirm_fmt">Download Sulley %1$s (%2$s)? Android will ask again before installing.</string>
+    <string name="update_confirm_fmt">Download Shalaby %1$s (%2$s)? Android will ask again before installing.</string>
     <string name="update_download">Download</string>
     <string name="update_err_download">Download failed. Try again on a stable connection.</string>
     <string name="update_err_noapk">The latest release has no APK.</string>
@@ -187,13 +187,13 @@
     <string name="update_install">Install</string>
     <string name="update_installed_fmt">Installed: %s</string>
     <string name="update_now">Check now</string>
-    <string name="update_uptodate">Sulley is up to date</string>
+    <string name="update_uptodate">Shalaby is up to date</string>
     <string name="updates">Updates</string>
     <string name="w_navigation">Navigation shortcuts</string>
     <string name="w_prayer">Prayer times</string>
     <string name="w_speed">Speed</string>
     <string name="w_weather">Weather</string>
-    <string name="wordmark">sulley</string>
+    <string name="wordmark">shalaby</string>
     <string name="nav_music">Music</string>
     <string name="media_bt_audio">Bluetooth Audio</string>
     <string name="google_search_hint">Search Google…</string>
