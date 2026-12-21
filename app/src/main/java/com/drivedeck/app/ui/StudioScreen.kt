@@ -101,7 +101,7 @@ private fun ThemeSection() {
         if (AppSettings.autoNight) {
             Text(stringResource(R.string.night_theme), color = c.textDim, fontSize = 14.sp)
             Spacer(Modifier.height(8.dp))
-            FlowRowCompat(ThemeId.entries) { id ->
+            FlowRowCompat(ThemeId.entries.filter { it != ThemeId.SUNLIGHT }) { id ->
                 Segment(stringResource(themeName(id)), AppSettings.nightTheme == id) { AppSettings.updateNightTheme(id) }
             }
         }

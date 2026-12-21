@@ -128,7 +128,7 @@ private fun WeatherCard(modifier: Modifier) {
                 fontWeight = FontWeight.ExtraBold, fontSize = 52.us, lineHeight = 52.us, maxLines = 1)
             val label = if (weather != null) listOfNotNull(stringResource(weatherInfo(weather).second), city).joinToString(" · ")
                 else stringResource(R.string.weather_none)
-            Text(label, color = Color(0xFF4A4036), fontSize = 15.us, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            Text(label, color = androidx.compose.ui.graphics.lerp(ink, c.text, 0.3f), fontSize = 15.us, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 overflow = TextOverflow.Ellipsis)
         }
     }

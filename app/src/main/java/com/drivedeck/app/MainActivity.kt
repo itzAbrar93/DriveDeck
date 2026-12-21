@@ -97,7 +97,22 @@ class MainActivity : AppCompatActivity() {
             UpdateRepo.check(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
         }
 
-        setContent { SulleyTheme { Root() } }
+        setContent {
+            SulleyTheme {
+                // Sunlight runs this window at full brightness; leaving it hands control back.
+                val sunlight = ThemeState.activeTheme() == ThemeId.SUNLIGHT
+                androidx.compose.runtime.LaunchedEffect(sunlight) { applySunBrightness(sunlight) }
+                Root()
+            }
+        }
+    }
+
+    private var sunBrightness = false
+
+    private fun applySunBrightness(on: Boolean) {
+        if (on == sunBrightness) return
+        sunBrightness = on
+        window.attributes = window.attributes.apply { screenBrightness = if (on) 1f else -1f }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

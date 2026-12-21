@@ -94,6 +94,8 @@
     <string name="theme_signature">شلبي الأساسي</string>
     <string name="theme_signature_d">الموسيقى والاختصارات</string>
     <string name="theme_midnight">شلبي منتصف الليل</string>
+    <string name="theme_sunlight">شلبي الشمس</string>
+    <string name="theme_sunlight_d">تباين عالي وسطوع كامل تحت الشمس</string>
     <string name="theme_midnight_d">سطوع منخفض للقيادة الليلية</string>
     <string name="theme_cockpit">شلبي قمرة القيادة</string>
     <string name="theme_cockpit_d">سرعة GPS والرحلة</string>

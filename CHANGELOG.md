@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 — Sunlight
+- New **Shalaby Sunlight** theme for driving in direct sun: white cards on warm paper, near-black text and a deep amber accent. Body text keeps at least 7:1 contrast and the accent at least 5:1 (checked by a unit test).
+- While Sunlight is on screen, the window runs at full brightness; switching to another theme hands brightness back to the system.
+- Choose it in Shalaby Studio as the day theme; with automatic day/night on, Midnight still takes over at sunset.
+- Sunlight keeps its own amber accent: light accent choices would disappear on white.
+- The weather card's condition line now follows the theme instead of a fixed brown.
+
 ## 1.3.1 — Shalaby
 - The English name is now **Shalaby** (Arabic stays شلبي): app name, `shalaby` wordmark, Shalaby Studio and theme names, and release file names (`Shalaby-x.y.z-buildN.apk`).
 - Package `com.drivedeck.app`, signing key and saved settings are unchanged, so it installs over Sulley.

@@ -110,6 +110,10 @@ class ScreenshotTest {
     @Config(qualifiers = L) @Test fun midnight_en() = shot("midnight_en", ThemeId.MIDNIGHT)
     @Config(qualifiers = "ar-$L") @Test fun midnight_ar() = shot("midnight_ar", ThemeId.MIDNIGHT)
 
+    @Config(qualifiers = L) @Test fun sunlight_en() = shot("sunlight_en", ThemeId.SUNLIGHT)
+    @Config(qualifiers = "ar-$L") @Test fun sunlight_ar() = shot("sunlight_ar", ThemeId.SUNLIGHT)
+    @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun sunlight_1280x720() = shot("sunlight_1280x720_en", ThemeId.SUNLIGHT)
+    @Config(qualifiers = L) @Test fun sunlight_apps() = shot("sunlight_apps_en", ThemeId.SUNLIGHT, Screen.APPS) { AppsScreen(now) }
     @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun signature_1280x720() = shot("signature_1280x720_en", ThemeId.SIGNATURE)
     @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun midnight_1280x720() = shot("midnight_1280x720_en", ThemeId.MIDNIGHT)
     @Config(qualifiers = "w853dp-h480dp-land-hdpi") @Test fun cockpit_1280x720() = shot("cockpit_1280x720_en", ThemeId.COCKPIT)
