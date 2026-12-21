@@ -25,7 +25,7 @@ class DashboardActions(
 fun Dashboard(theme: ThemeId, now: LocalDateTime, actions: DashboardActions, modifier: Modifier = Modifier) {
     when (theme) {
         // Midnight is the dimmed night twin of Signature: same layout, low-brightness colours.
-        ThemeId.SIGNATURE, ThemeId.MIDNIGHT -> Box(modifier) { HomeDashboard(now) }
+        ThemeId.SIGNATURE, ThemeId.MIDNIGHT, ThemeId.SUNLIGHT -> Box(modifier) { HomeDashboard(now) }
         ThemeId.MINIMAL -> MinimalDashboard(now, actions, modifier, hero = false)
         ThemeId.MUSIC -> MusicDashboard(now, actions, modifier)
         ThemeId.COCKPIT -> CockpitDashboard(now, actions, modifier)

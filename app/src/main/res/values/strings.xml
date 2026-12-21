@@ -94,6 +94,8 @@
     <string name="theme_signature">Shalaby Signature</string>
     <string name="theme_signature_d">Music and shortcuts</string>
     <string name="theme_midnight">Shalaby Midnight</string>
+    <string name="theme_sunlight">Shalaby Sunlight</string>
+    <string name="theme_sunlight_d">High contrast and full brightness for direct sun</string>
     <string name="theme_midnight_d">Low brightness for night driving</string>
     <string name="theme_cockpit">Shalaby Cockpit</string>
     <string name="theme_cockpit_d">GPS speed and trip</string>

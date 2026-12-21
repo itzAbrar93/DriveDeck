@@ -105,6 +105,7 @@ fun themeName(id: ThemeId) = when (id) {
     ThemeId.MUSIC -> R.string.theme_music
     ThemeId.COCKPIT -> R.string.theme_cockpit
     ThemeId.MIDNIGHT -> R.string.theme_midnight
+    ThemeId.SUNLIGHT -> R.string.theme_sunlight
 }
 
 fun themeDesc(id: ThemeId) = when (id) {
@@ -113,4 +114,5 @@ fun themeDesc(id: ThemeId) = when (id) {
     ThemeId.MUSIC -> R.string.theme_music_d
     ThemeId.COCKPIT -> R.string.theme_cockpit_d
     ThemeId.MIDNIGHT -> R.string.theme_midnight_d
+    ThemeId.SUNLIGHT -> R.string.theme_sunlight_d
 }
